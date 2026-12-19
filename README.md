@@ -33,8 +33,8 @@ npm run build
 ## Build Schedule
 
 - **Day 1:** Foundation, schemas & Drizzle/Neon setup, pricing research
-- **Day 2:** Deterministic cost engine + unit tests + generated pricing/tier docs
-- **Day 3:** Workload builder UI, presets, and presentational `ReportView`
-- **Day 4:** Plain-English intake (`POST /api/intake`), budget cap, rate limiter, evals
-- **Day 5:** Report persistence (`/r/[slug]`), OG image, lead capture + Resend, docs
-- **Day 6:** End-to-end verification, failure drills, Lighthouse/a11y audit, release
+- **Day 2:** Deterministic cost engine, fixture tests, generated pricing/tier docs
+- **Day 3:** Workload builder, presets, results presentation, and Lighthouse check
+- **Day 4:** Plain-English intake, budget/rate limits, fallback UI, and mocked evals
+- **Day 5:** Public reports, OG image, lead capture/email, docs, and MVP gate
+- **Day 6:** Test and release only; no feature work
