@@ -10,6 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:engine": "vitest run tests/unit/cost-engine.test.ts",
+    "docs:generate": "tsx scripts/gen-docs.ts",
+    "check:data": "tsx scripts/check-data-integrity.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },
@@ -40,6 +43,7 @@
     "eslint-config-next": "16.5.3",
     "jsdom": "^29.1.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2"
