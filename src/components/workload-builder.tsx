@@ -13,8 +13,11 @@ import {
   type WorkloadDraftLine,
 } from "@/lib/schemas/workload";
 import { Button } from "@/components/ui/button";
+import { getProductionModels } from "@/data/models";
 
 const STORAGE_KEY = "meterline:workload-draft:v1";
+const pricedModels = getProductionModels();
+const modelProviders = [...new Set(pricedModels.map((model) => model.provider))];
 
 type BuilderState = {
   draft: WorkloadDraft;
@@ -58,6 +61,7 @@ function createEmptyLine(id: string): WorkloadDraftLine {
     name: "",
     taskType: "chat",
     currentModelId: "",
+    currentProvider: "",
     requestsPerMonth: 0,
     avgInputTokens: 0,
     avgOutputTokens: 0,
@@ -305,21 +309,74 @@ export function WorkloadBuilder() {
                   />
                 </Field>
                 <Field
-                  id={fieldId("model")}
-                  label="Current model ID"
-                  hint="Enter the model ID shown by your provider. Unverified models won't be priced."
+                  id={fieldId("provider")}
+                  label="Provider"
                 >
-                  <input
+                  <select
+                    id={fieldId("provider")}
+                    className={inputClassName}
+                    value={line.currentProvider}
+                    disabled={modelProviders.length === 0}
+                    onChange={(event) => {
+                      const providerModels = pricedModels.filter(
+                        (model) => model.provider === event.target.value,
+                      );
+                      updateLine(line.id, {
+                        currentProvider: event.target.value,
+                        currentModelId: providerModels[0]?.id ?? "",
+                      });
+                    }}
+                  >
+                    <option value="">
+                      {modelProviders.length === 0
+                        ? "No verified prices yet"
+                        : "Choose a provider"}
+                    </option>
+                    {modelProviders.map((provider) => (
+                      <option key={provider} value={provider}>
+                        {provider}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field
+                  id={fieldId("model")}
+                  label="Current model"
+                  hint="Only models with source-verified prices are selectable."
+                >
+                  <select
                     id={fieldId("model")}
                     className={inputClassName}
-                    maxLength={100}
                     value={line.currentModelId}
-                    aria-describedby={`${fieldId("model")}-hint`}
-                    onChange={(event) =>
-                      updateLine(line.id, { currentModelId: event.target.value })
+                    disabled={
+                      !line.currentProvider ||
+                      !pricedModels.some(
+                        (model) => model.id === line.currentModelId,
+                      )
                     }
-                    autoComplete="off"
-                  />
+                    aria-describedby={`${fieldId("model")}-hint`}
+                    onChange={(event) => {
+                      const model = pricedModels.find(
+                        (candidate) =>
+                          candidate.id === event.target.value &&
+                          candidate.provider === line.currentProvider,
+                      );
+                      if (model) {
+                        updateLine(line.id, { currentModelId: model.id });
+                      }
+                    }}
+                  >
+                    <option value="">Choose a model</option>
+                    {pricedModels
+                      .filter(
+                        (model) => model.provider === line.currentProvider,
+                      )
+                      .map((model) => (
+                        <option key={model.id} value={model.id}>
+                          {model.displayName}
+                        </option>
+                      ))}
+                  </select>
                 </Field>
                 <Field id={fieldId("task")} label="Task type">
                   <select

@@ -12,6 +12,7 @@ export const LeverBreakdownSchema = z.object({
   afterBatchUsd: z.number().nonnegative(),
   finalMonthlyUsd: z.number().nonnegative(),
   modelChangeSavingsUsd: z.number().nonnegative(),
+  routingSavingsUsd: z.number().nonnegative(),
   cachingSavingsUsd: z.number().nonnegative(),
   batchSavingsUsd: z.number().nonnegative(),
   selfServeSavingsUsd: z.number().nonnegative(),

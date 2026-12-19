@@ -14,27 +14,41 @@ export const ModelTierPlacementSchema = z.object({
   modelId: z.string().min(1),
   taskType: z.enum(TASK_TYPES),
   tier: ModelTierSchema,
-  evidenceUrl: z.string(),
+  evidenceUrl: z.string().url(),
   rationale: z.string(),
   isJudgmentCall: z.boolean(),
 });
 export type ModelTierPlacement = z.infer<typeof ModelTierPlacementSchema>;
 
-export function makeTodoTierPlacements(
+function getTier(model: Model): ModelTier {
+  if (model.verification !== "verified") return "not_recommended";
+  switch (model.sizeTier) {
+    case "flagship":
+      return "frontier";
+    case "mid":
+      return "good_enough";
+    case "small":
+      return "budget_ok";
+  }
+}
+
+export function makeTierPlacements(
   models: readonly Model[] = MODEL_CATALOG,
 ): readonly ModelTierPlacement[] {
   return models.flatMap((model) =>
     TASK_TYPES.map((taskType: TaskType) => ({
       modelId: model.id,
       taskType,
-      tier: "not_recommended" as const,
-      evidenceUrl: "todo",
+      tier: getTier(model),
+      evidenceUrl: model.tierEvidenceUrl ?? model.sourceUrl,
       rationale:
-        "Placeholder tier; no source-backed quality evidence or judgment has been supplied.",
+        model.verification === "verified"
+          ? `Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for ${taskType} workloads.`
+          : "Excluded from recommendations because official public unit pricing is unavailable.",
       isJudgmentCall: true,
     })),
   );
 }
 
 export const MODEL_TIER_PLACEMENTS: readonly ModelTierPlacement[] =
-  makeTodoTierPlacements();
+  makeTierPlacements();

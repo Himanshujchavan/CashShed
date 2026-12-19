@@ -3,23 +3,28 @@
 Source-backed production prices are listed below. Entries marked `todo` are
 not production-catalog prices and are excluded from cost calculations.
 
-| Model | Provider | Size | Input / 1M | Output / 1M | Cache write / 1M | Cache read / 1M | Batch | Source | Checked | Status |
-| --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- | --- |
-| OpenAI flagship (todo) | OpenAI | flagship | todo | todo | todo | todo | todo | todo | todo | todo |
-| OpenAI mid (todo) | OpenAI | mid | todo | todo | todo | todo | todo | todo | todo | todo |
-| OpenAI small (todo) | OpenAI | small | todo | todo | todo | todo | todo | todo | todo | todo |
-| Anthropic flagship (todo) | Anthropic | flagship | todo | todo | todo | todo | todo | todo | todo | todo |
-| Anthropic mid (todo) | Anthropic | mid | todo | todo | todo | todo | todo | todo | todo | todo |
-| Anthropic small (todo) | Anthropic | small | todo | todo | todo | todo | todo | todo | todo | todo |
-| Google Gemini flagship (todo) | Google Gemini | flagship | todo | todo | todo | todo | todo | todo | todo | todo |
-| Google Gemini mid (todo) | Google Gemini | mid | todo | todo | todo | todo | todo | todo | todo | todo |
-| Google Gemini small (todo) | Google Gemini | small | todo | todo | todo | todo | todo | todo | todo | todo |
-| Mistral flagship (todo) | Mistral | flagship | todo | todo | todo | todo | todo | todo | todo | todo |
-| Mistral mid (todo) | Mistral | mid | todo | todo | todo | todo | todo | todo | todo | todo |
-| Mistral small (todo) | Mistral | small | todo | todo | todo | todo | todo | todo | todo | todo |
-| DeepSeek flagship (todo) | DeepSeek | flagship | todo | todo | todo | todo | todo | todo | todo | todo |
-| DeepSeek mid (todo) | DeepSeek | mid | todo | todo | todo | todo | todo | todo | todo | todo |
-| DeepSeek small (todo) | DeepSeek | small | todo | todo | todo | todo | todo | todo | todo | todo |
-| Hosted open-weight flagship (todo) | Hosted open-weight | flagship | todo | todo | todo | todo | todo | todo | todo | todo |
-| Hosted open-weight mid (todo) | Hosted open-weight | mid | todo | todo | todo | todo | todo | todo | todo | todo |
-| Hosted open-weight small (todo) | Hosted open-weight | small | todo | todo | todo | todo | todo | todo | todo | todo |
+| Model | Provider | Size | Input / 1M | Output / 1M | Cache write / 1M | Cache read / 1M | Cache TTL (min) | Min prefix tokens | Batch discount | Batch stacks with cache | Reasoning model | Source | Checked | Status | Notes |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | --- | --- | --- |
+| GPT-6.2 Sol | OpenAI | flagship | 2 | 10 | 2.5 | 0.1 | 30 | 1024 | 50% | null | true | https://developers.openai.com/api/docs/models/gpt-6.2-sol | 2026-12-19 | verified | Short-context rates; long-context rates apply above 272,000 input tokens. |
+| GPT-6.1 Terra | OpenAI | mid | 2 | 10 | 2.5 | 0.1 | 30 | 1024 | 50% | null | true | https://developers.openai.com/api/docs/models/gpt-6.1-terra | 2026-12-19 | verified | Short-context rates; long-context rates apply above 272,000 input tokens. |
+| GPT-6 Luna | OpenAI | small | 0.2 | 1 | 0.25 | 0.02 | 30 | 1024 | 50% | null | true | https://developers.openai.com/api/docs/models/gpt-6-luna | 2026-12-19 | verified | Short-context rates; long-context rates apply above 272,000 input tokens. |
+| Claude Opus 5.5 | Anthropic | flagship | 4 | 20 | 5 | 0.2 | 5 | 512 | 50% | true | true | https://platform.claude.com/docs/en/about-claude/pricing | 2026-12-19 | verified | Cache pricing and TTL: https://platform.claude.com/docs/en/build-with-claude/prompt-caching |
+| Claude Sonnet 5.5 | Anthropic | mid | 2 | 10 | 2.5 | 0.1 | 5 | 512 | 50% | true | true | https://platform.claude.com/docs/en/about-claude/pricing | 2026-12-19 | verified | Cache pricing and TTL: https://platform.claude.com/docs/en/build-with-claude/prompt-caching |
+| Claude Haiku 5.5 | Anthropic | small | 0.1 | 0.5 | 0.125 | 0.01 | 5 | 512 | 50% | true | true | https://platform.claude.com/docs/en/models/haiku-5-5/overview | 2026-12-19 | verified | Rates are for prompts up to 100,000 tokens. Above that threshold, input is $0.50 and output is $2.50 per million tokens. |
+| Gemini 3.1 Pro Preview | Google Gemini | flagship | 2 | 12 | null | null | null | null | null | null | true | https://ai.google.dev/gemini-api/docs/gemini-3 | 2026-12-19 | verified | Standard rates for prompts under 200,000 tokens; above that threshold input is $4 and output is $18 per million. Context-cache storage pricing is time-based and is not modeled by the current engine. |
+| Gemini 3.8 Flash | Google Gemini | mid | 0.75 | 3.75 | null | null | null | null | null | null | true | https://cloud.google.com/model-garden/pricing | 2026-12-19 | verified | Google documents these as introductory rates through 2026-12-31; standard rates become $1.50/$7.50 per million input/output tokens on 2027-01-01. Context-cache storage pricing is time-based and not modeled. |
+| Gemini 3.1 Flash-Lite | Google Gemini | small | 0.25 | 1.5 | null | null | null | null | null | null | true | https://ai.google.dev/gemini-api/docs/gemini-3 | 2026-12-19 | verified | Gemini API pricing distinguishes audio inputs; these text-token prices apply to text workload estimates. Context-cache storage pricing is time-based and not modeled. |
+| Mistral Large 4 | Mistral | flagship | 0.7 | 2.1 | null | 0.07 | null | null | null | null | true | https://docs.mistral.ai/inference/pricing | 2026-12-19 | verified | Official table shows cached-input price, but separate cache-write price, TTL, and minimum prefix are not stated in the retrieved pricing documentation. |
+| Mistral 5 Flash | Mistral | mid | 0.21 | 0.6 | null | 0.025 | null | null | null | null | true | https://docs.mistral.ai/inference/pricing | 2026-12-19 | verified | Official table shows cached-input price, but separate cache-write price, TTL, and minimum prefix are not stated in the retrieved pricing documentation. |
+| Mistral 5 Nano | Mistral | small | 0.105 | 0.3 | null | 0.0125 | null | null | null | null | true | https://docs.mistral.ai/inference/pricing | 2026-12-19 | verified | Official table shows cached-input price, but separate cache-write price, TTL, and minimum prefix are not stated in the retrieved pricing documentation. |
+| DeepSeek V4 Pro 0813 | DeepSeek | flagship | 1.32 | 3.96 | null | 0.044 | null | null | null | null | true | https://api-docs.deepseek.com/quick_start/pricing/ | 2026-12-19 | verified | Uses documented peak rates; off-peak input/output are $0.66/$1.98 per million. Only two priced model families are listed in the official API pricing source. |
+| DeepSeek V4.1 Flash 1017 | DeepSeek | small | 0.3 | 1.2 | null | 0.006 | null | null | null | null | true | https://api-docs.deepseek.com/quick_start/pricing/ | 2026-12-19 | verified | Uses documented peak rates; off-peak input/output are $0.15/$0.60 per million. Only two priced model families are listed in the official API pricing source. |
+| Llama 3.3 70B (Groq Enterprise) | Groq | flagship | todo | todo | null | null | null | null | null | null | false | https://console.groq.com/docs/models | 2026-12-19 | todo | Groq's current model listing says Contact Sales for token rates. |
+| Llama 3.1 8B Instant (Groq Enterprise) | Groq | small | todo | todo | null | null | null | null | null | null | false | https://console.groq.com/docs/models | 2026-12-19 | todo | Groq's current model listing says Contact Sales for token rates. |
+
+## Catalog gaps
+
+| Provider | Missing size | Reason | Official source |
+| --- | --- | --- | --- |
+| DeepSeek | mid | The official API pricing page lists only DeepSeek V4 Pro and V4.1 Flash model families. | https://api-docs.deepseek.com/quick_start/pricing/ |
+| Groq | mid | The current official supported-model list exposes Llama 3.3 70B and Llama 3.1 8B, but no third Llama size with public token pricing. | https://console.groq.com/docs/models |
