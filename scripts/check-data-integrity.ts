@@ -12,8 +12,11 @@ if (productionModels.length === 0) {
   );
 }
 
-for (const model of productionModels) {
-  if (model.sourceUrl === "todo" || model.checkedDate === "todo") {
+for (const model of MODEL_CATALOG) {
+  if (
+    model.verification === "verified" &&
+    (model.sourceUrl === "todo" || model.checkedDate === "todo")
+  ) {
     errors.push(`${model.id}: verified model is missing source or checked date`);
   }
   for (const taskType of TASK_TYPES) {
@@ -26,7 +29,7 @@ for (const model of productionModels) {
       continue;
     }
     const [placement] = placements;
-    if (!placement || placement.evidenceUrl === "todo") {
+    if (!placement || !URL.canParse(placement.evidenceUrl)) {
       errors.push(`${model.id}: missing tier evidence for ${taskType}`);
     }
   }

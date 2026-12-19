@@ -13,6 +13,7 @@ export const ROUTING_EASY_SHARE: Readonly<Record<TaskType, number>> = {
   classification: 0.50,
   extraction: 0.50,
   summarization: 0.20,
+  rag: 0.20,
   chat: 0.10,
   coding: 0.05,
   agentic: 0,

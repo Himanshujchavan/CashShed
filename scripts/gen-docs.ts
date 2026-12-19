@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { MODEL_CATALOG } from "../src/data/models";
+import { MODEL_CATALOG, MODEL_CATALOG_GAPS } from "../src/data/models";
 import { MODEL_TIER_PLACEMENTS } from "../src/data/model-tiers";
 
 const root = process.cwd();
@@ -15,13 +15,26 @@ const pricingLines = [
   "Source-backed production prices are listed below. Entries marked `todo` are",
   "not production-catalog prices and are excluded from cost calculations.",
   "",
-  "| Model | Provider | Size | Input / 1M | Output / 1M | Cache write / 1M | Cache read / 1M | Batch | Source | Checked | Status |",
-  "| --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- | --- |",
+  "| Model | Provider | Size | Input / 1M | Output / 1M | Cache write / 1M | Cache read / 1M | Cache TTL (min) | Min prefix tokens | Batch discount | Batch stacks with cache | Reasoning model | Source | Checked | Status | Notes |",
+  "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | --- | --- | --- |",
 ];
 
 for (const model of MODEL_CATALOG) {
   pricingLines.push(
-    `| ${model.displayName} | ${model.provider} | ${model.sizeTier} | ${model.inputPer1M ?? "todo"} | ${model.outputPer1M ?? "todo"} | ${model.cacheWritePer1M ?? "todo"} | ${model.cacheReadPer1M ?? "todo"} | ${model.batchDiscountPct === null ? "todo" : `${model.batchDiscountPct}%`} | ${model.sourceUrl} | ${model.checkedDate} | ${model.verification} |`,
+    `| ${model.displayName} | ${model.provider} | ${model.sizeTier} | ${model.inputPer1M ?? "todo"} | ${model.outputPer1M ?? "todo"} | ${model.cacheWritePer1M ?? "null"} | ${model.cacheReadPer1M ?? "null"} | ${model.cacheTtlMinutes ?? "null"} | ${model.minCacheablePrefixTokens ?? "null"} | ${model.batchDiscountPct === null ? "null" : `${model.batchDiscountPct}%`} | ${model.batchStacksWithCache === null ? "null" : model.batchStacksWithCache} | ${model.isReasoningModel} | ${model.sourceUrl} | ${model.checkedDate} | ${model.verification} | ${model.pricingNotes ?? ""} |`,
+  );
+}
+
+pricingLines.push(
+  "",
+  "## Catalog gaps",
+  "",
+  "| Provider | Missing size | Reason | Official source |",
+  "| --- | --- | --- | --- |",
+);
+for (const gap of MODEL_CATALOG_GAPS) {
+  pricingLines.push(
+    `| ${gap.provider} | ${gap.sizeTier} | ${gap.reason} | ${gap.sourceUrl} |`,
   );
 }
 
@@ -30,7 +43,7 @@ write("PRICING_SOURCES.md", `${pricingLines.join("\n")}\n`);
 const tierLines = [
   "# Model Tier Placements",
   "",
-  "Placements marked `todo` do not enter production recommendations.",
+  "Unpriced models are marked `not_recommended` and do not enter production recommendations.",
   "",
   "| Model | Task | Tier | Evidence | Rationale | Judgment call |",
   "| --- | --- | --- | --- | --- | --- |",

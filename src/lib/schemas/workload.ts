@@ -4,6 +4,7 @@ export const TASK_TYPES = [
   "classification",
   "extraction",
   "summarization",
+  "rag",
   "chat",
   "coding",
   "agentic",
@@ -97,6 +98,7 @@ const draftWorkloadLineFields = {
   ...workloadLineFields,
   name: z.string().trim().max(80),
   currentModelId: z.string().max(100),
+  currentProvider: z.string().max(80).default(""),
   requestsPerMonth: z.number().int().min(0).max(MAX_REQUESTS_PER_MONTH),
   avgInputTokens: z.number().int().min(0).max(MAX_INPUT_TOKENS),
 };

@@ -1,114 +1,118 @@
 # Model Tier Placements
 
-Placements marked `todo` do not enter production recommendations.
+Unpriced models are marked `not_recommended` and do not enter production recommendations.
 
 | Model | Task | Tier | Evidence | Rationale | Judgment call |
 | --- | --- | --- | --- | --- | --- |
-| openai-flagship-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-flagship-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-flagship-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-flagship-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-flagship-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-flagship-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-mid-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-mid-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-mid-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-mid-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-mid-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-mid-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-small-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-small-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-small-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-small-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-small-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| openai-small-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-flagship-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-flagship-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-flagship-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-flagship-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-flagship-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-flagship-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-mid-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-mid-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-mid-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-mid-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-mid-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-mid-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-small-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-small-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-small-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-small-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-small-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| anthropic-small-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-flagship-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-flagship-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-flagship-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-flagship-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-flagship-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-flagship-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-mid-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-mid-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-mid-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-mid-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-mid-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-mid-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-small-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-small-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-small-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-small-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-small-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| google-gemini-small-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-flagship-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-flagship-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-flagship-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-flagship-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-flagship-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-flagship-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-mid-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-mid-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-mid-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-mid-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-mid-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-mid-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-small-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-small-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-small-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-small-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-small-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| mistral-small-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-flagship-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-flagship-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-flagship-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-flagship-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-flagship-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-flagship-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-mid-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-mid-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-mid-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-mid-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-mid-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-mid-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-small-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-small-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-small-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-small-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-small-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| deepseek-small-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-flagship-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-flagship-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-flagship-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-flagship-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-flagship-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-flagship-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-mid-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-mid-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-mid-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-mid-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-mid-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-mid-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-small-todo | classification | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-small-todo | extraction | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-small-todo | summarization | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-small-todo | chat | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-small-todo | coding | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
-| hosted-open-weight-small-todo | agentic | not_recommended | todo | Placeholder tier; no source-backed quality evidence or judgment has been supplied. | yes |
+| gpt-6.2-sol | classification | frontier | https://developers.openai.com/api/docs/models/gpt-6.2-sol | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| gpt-6.2-sol | extraction | frontier | https://developers.openai.com/api/docs/models/gpt-6.2-sol | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| gpt-6.2-sol | summarization | frontier | https://developers.openai.com/api/docs/models/gpt-6.2-sol | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| gpt-6.2-sol | rag | frontier | https://developers.openai.com/api/docs/models/gpt-6.2-sol | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| gpt-6.2-sol | chat | frontier | https://developers.openai.com/api/docs/models/gpt-6.2-sol | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| gpt-6.2-sol | coding | frontier | https://developers.openai.com/api/docs/models/gpt-6.2-sol | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| gpt-6.2-sol | agentic | frontier | https://developers.openai.com/api/docs/models/gpt-6.2-sol | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| gpt-6.1-terra | classification | good_enough | https://developers.openai.com/api/docs/models/gpt-6.1-terra | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| gpt-6.1-terra | extraction | good_enough | https://developers.openai.com/api/docs/models/gpt-6.1-terra | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| gpt-6.1-terra | summarization | good_enough | https://developers.openai.com/api/docs/models/gpt-6.1-terra | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| gpt-6.1-terra | rag | good_enough | https://developers.openai.com/api/docs/models/gpt-6.1-terra | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| gpt-6.1-terra | chat | good_enough | https://developers.openai.com/api/docs/models/gpt-6.1-terra | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| gpt-6.1-terra | coding | good_enough | https://developers.openai.com/api/docs/models/gpt-6.1-terra | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| gpt-6.1-terra | agentic | good_enough | https://developers.openai.com/api/docs/models/gpt-6.1-terra | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| gpt-6-luna | classification | budget_ok | https://developers.openai.com/api/docs/models/gpt-6-luna | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| gpt-6-luna | extraction | budget_ok | https://developers.openai.com/api/docs/models/gpt-6-luna | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| gpt-6-luna | summarization | budget_ok | https://developers.openai.com/api/docs/models/gpt-6-luna | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| gpt-6-luna | rag | budget_ok | https://developers.openai.com/api/docs/models/gpt-6-luna | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| gpt-6-luna | chat | budget_ok | https://developers.openai.com/api/docs/models/gpt-6-luna | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| gpt-6-luna | coding | budget_ok | https://developers.openai.com/api/docs/models/gpt-6-luna | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| gpt-6-luna | agentic | budget_ok | https://developers.openai.com/api/docs/models/gpt-6-luna | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| claude-opus-5-5 | classification | frontier | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| claude-opus-5-5 | extraction | frontier | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| claude-opus-5-5 | summarization | frontier | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| claude-opus-5-5 | rag | frontier | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| claude-opus-5-5 | chat | frontier | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| claude-opus-5-5 | coding | frontier | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| claude-opus-5-5 | agentic | frontier | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| claude-sonnet-5-5 | classification | good_enough | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| claude-sonnet-5-5 | extraction | good_enough | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| claude-sonnet-5-5 | summarization | good_enough | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| claude-sonnet-5-5 | rag | good_enough | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| claude-sonnet-5-5 | chat | good_enough | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| claude-sonnet-5-5 | coding | good_enough | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| claude-sonnet-5-5 | agentic | good_enough | https://platform.claude.com/docs/en/about-claude/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| claude-haiku-5-5 | classification | budget_ok | https://platform.claude.com/docs/en/models/haiku-5-5/overview | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| claude-haiku-5-5 | extraction | budget_ok | https://platform.claude.com/docs/en/models/haiku-5-5/overview | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| claude-haiku-5-5 | summarization | budget_ok | https://platform.claude.com/docs/en/models/haiku-5-5/overview | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| claude-haiku-5-5 | rag | budget_ok | https://platform.claude.com/docs/en/models/haiku-5-5/overview | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| claude-haiku-5-5 | chat | budget_ok | https://platform.claude.com/docs/en/models/haiku-5-5/overview | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| claude-haiku-5-5 | coding | budget_ok | https://platform.claude.com/docs/en/models/haiku-5-5/overview | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| claude-haiku-5-5 | agentic | budget_ok | https://platform.claude.com/docs/en/models/haiku-5-5/overview | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| gemini-3.1-pro-preview | classification | frontier | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| gemini-3.1-pro-preview | extraction | frontier | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| gemini-3.1-pro-preview | summarization | frontier | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| gemini-3.1-pro-preview | rag | frontier | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| gemini-3.1-pro-preview | chat | frontier | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| gemini-3.1-pro-preview | coding | frontier | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| gemini-3.1-pro-preview | agentic | frontier | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| gemini-3.8-flash | classification | good_enough | https://cloud.google.com/model-garden/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| gemini-3.8-flash | extraction | good_enough | https://cloud.google.com/model-garden/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| gemini-3.8-flash | summarization | good_enough | https://cloud.google.com/model-garden/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| gemini-3.8-flash | rag | good_enough | https://cloud.google.com/model-garden/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| gemini-3.8-flash | chat | good_enough | https://cloud.google.com/model-garden/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| gemini-3.8-flash | coding | good_enough | https://cloud.google.com/model-garden/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| gemini-3.8-flash | agentic | good_enough | https://cloud.google.com/model-garden/pricing | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| gemini-3.1-flash-lite | classification | budget_ok | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| gemini-3.1-flash-lite | extraction | budget_ok | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| gemini-3.1-flash-lite | summarization | budget_ok | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| gemini-3.1-flash-lite | rag | budget_ok | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| gemini-3.1-flash-lite | chat | budget_ok | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| gemini-3.1-flash-lite | coding | budget_ok | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| gemini-3.1-flash-lite | agentic | budget_ok | https://ai.google.dev/gemini-api/docs/gemini-3 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| mistral-large-4 | classification | frontier | https://docs.mistral.ai/models/mistral-large-4 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| mistral-large-4 | extraction | frontier | https://docs.mistral.ai/models/mistral-large-4 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| mistral-large-4 | summarization | frontier | https://docs.mistral.ai/models/mistral-large-4 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| mistral-large-4 | rag | frontier | https://docs.mistral.ai/models/mistral-large-4 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| mistral-large-4 | chat | frontier | https://docs.mistral.ai/models/mistral-large-4 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| mistral-large-4 | coding | frontier | https://docs.mistral.ai/models/mistral-large-4 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| mistral-large-4 | agentic | frontier | https://docs.mistral.ai/models/mistral-large-4 | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| mistral-5-flash | classification | good_enough | https://docs.mistral.ai/models/mistral-5-flash | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| mistral-5-flash | extraction | good_enough | https://docs.mistral.ai/models/mistral-5-flash | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| mistral-5-flash | summarization | good_enough | https://docs.mistral.ai/models/mistral-5-flash | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| mistral-5-flash | rag | good_enough | https://docs.mistral.ai/models/mistral-5-flash | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| mistral-5-flash | chat | good_enough | https://docs.mistral.ai/models/mistral-5-flash | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| mistral-5-flash | coding | good_enough | https://docs.mistral.ai/models/mistral-5-flash | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| mistral-5-flash | agentic | good_enough | https://docs.mistral.ai/models/mistral-5-flash | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| mistral-5-nano | classification | budget_ok | https://docs.mistral.ai/models/mistral-5-nano | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| mistral-5-nano | extraction | budget_ok | https://docs.mistral.ai/models/mistral-5-nano | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| mistral-5-nano | summarization | budget_ok | https://docs.mistral.ai/models/mistral-5-nano | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| mistral-5-nano | rag | budget_ok | https://docs.mistral.ai/models/mistral-5-nano | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| mistral-5-nano | chat | budget_ok | https://docs.mistral.ai/models/mistral-5-nano | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| mistral-5-nano | coding | budget_ok | https://docs.mistral.ai/models/mistral-5-nano | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| mistral-5-nano | agentic | budget_ok | https://docs.mistral.ai/models/mistral-5-nano | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| deepseek-v4-pro-0813 | classification | frontier | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| deepseek-v4-pro-0813 | extraction | frontier | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| deepseek-v4-pro-0813 | summarization | frontier | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| deepseek-v4-pro-0813 | rag | frontier | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| deepseek-v4-pro-0813 | chat | frontier | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| deepseek-v4-pro-0813 | coding | frontier | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| deepseek-v4-pro-0813 | agentic | frontier | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| deepseek-v4.1-flash-1017 | classification | budget_ok | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for classification workloads. | yes |
+| deepseek-v4.1-flash-1017 | extraction | budget_ok | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for extraction workloads. | yes |
+| deepseek-v4.1-flash-1017 | summarization | budget_ok | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for summarization workloads. | yes |
+| deepseek-v4.1-flash-1017 | rag | budget_ok | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for rag workloads. | yes |
+| deepseek-v4.1-flash-1017 | chat | budget_ok | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for chat workloads. | yes |
+| deepseek-v4.1-flash-1017 | coding | budget_ok | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for coding workloads. | yes |
+| deepseek-v4.1-flash-1017 | agentic | budget_ok | https://api-docs.deepseek.com/quick_start/pricing/ | Provisional tier by provider-published model class, not a task-specific benchmark. Validate quality for agentic workloads. | yes |
+| llama-3.3-70b-versatile | classification | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |
+| llama-3.3-70b-versatile | extraction | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |
+| llama-3.3-70b-versatile | summarization | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |
+| llama-3.3-70b-versatile | rag | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |
+| llama-3.3-70b-versatile | chat | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |
+| llama-3.3-70b-versatile | coding | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |
+| llama-3.3-70b-versatile | agentic | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |
+| llama-3.1-8b-instant | classification | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |
+| llama-3.1-8b-instant | extraction | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |
+| llama-3.1-8b-instant | summarization | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |
+| llama-3.1-8b-instant | rag | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |
+| llama-3.1-8b-instant | chat | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |
+| llama-3.1-8b-instant | coding | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |
+| llama-3.1-8b-instant | agentic | not_recommended | https://console.groq.com/docs/models | Excluded from recommendations because official public unit pricing is unavailable. | yes |

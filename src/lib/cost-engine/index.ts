@@ -36,15 +36,33 @@ function addCents(a: number, b: number): number {
   return a + b;
 }
 
+function modelRates(line: WorkloadLine, model: Model) {
+  const usesLongContextRates =
+    model.longContextThresholdTokens !== undefined &&
+    line.avgInputTokens > model.longContextThresholdTokens;
+  return {
+    inputPer1M:
+      usesLongContextRates && model.longContextInputPer1M !== undefined
+        ? model.longContextInputPer1M
+        : model.inputPer1M,
+    outputPer1M:
+      usesLongContextRates && model.longContextOutputPer1M !== undefined
+        ? model.longContextOutputPer1M
+        : model.outputPer1M,
+    usesLongContextRates,
+  };
+}
+
 function modelCostCents(
   line: WorkloadLine,
   model: Model,
 ): number {
-  if (model.inputPer1M === null || model.outputPer1M === null) return 0;
+  const rates = modelRates(line, model);
+  if (rates.inputPer1M === null || rates.outputPer1M === null) return 0;
   const inputUsd =
-    (line.requestsPerMonth * line.avgInputTokens * model.inputPer1M) / 1_000_000;
+    (line.requestsPerMonth * line.avgInputTokens * rates.inputPer1M) / 1_000_000;
   const outputUsd =
-    (line.requestsPerMonth * line.avgOutputTokens * model.outputPer1M) /
+    (line.requestsPerMonth * line.avgOutputTokens * rates.outputPer1M) /
     1_000_000;
   return roundDollarsToCents(inputUsd + outputUsd);
 }
@@ -77,14 +95,13 @@ function eligibleModels(
   });
 }
 
-function lowestCostModel(models: readonly Model[]): Model | null {
+function lowestCostModel(
+  line: WorkloadLine,
+  models: readonly Model[],
+): Model | null {
   return (
     [...models].sort((a, b) => {
-      const aInput = a.inputPer1M ?? Number.POSITIVE_INFINITY;
-      const bInput = b.inputPer1M ?? Number.POSITIVE_INFINITY;
-      const aOutput = a.outputPer1M ?? Number.POSITIVE_INFINITY;
-      const bOutput = b.outputPer1M ?? Number.POSITIVE_INFINITY;
-      return aInput + aOutput - (bInput + bOutput);
+      return modelCostCents(line, a) - modelCostCents(line, b);
     })[0] ?? null
   );
 }
@@ -117,7 +134,7 @@ function modelChangeStreams(
   }
 
   const eligible = eligibleModels(line, priceBook, tiers);
-  const cheapestEligible = lowestCostModel(eligible);
+  const cheapestEligible = lowestCostModel(line, eligible);
 
   if (cheapestEligible) {
     const currentCost = modelCostCents(line, current);
@@ -146,7 +163,7 @@ function modelChangeStreams(
       )?.tier;
       return tier === "budget_ok";
     });
-    const cheapestBudget = lowestCostModel(budgetEligible);
+    const cheapestBudget = lowestCostModel(line, budgetEligible);
     if (cheapestBudget && cheapestBudget.id !== current.id) {
       const easyShare =
         config.routingEasyShare[line.taskType] ?? ROUTING_EASY_SHARE[line.taskType];
@@ -209,7 +226,9 @@ function cacheSavingsCents(
   line: WorkloadLine,
   model: Model,
 ): number {
+  const rates = modelRates(line, model);
   if (
+    rates.usesLongContextRates ||
     model.cacheWritePer1M === null ||
     model.cacheReadPer1M === null ||
     model.cacheTtlMinutes === null ||
@@ -227,11 +246,11 @@ function cacheSavingsCents(
       ? 1 - Math.exp(-requestsPerTtlWindow)
       : 0;
 
-  if (model.inputPer1M === null) return 0;
+  if (rates.inputPer1M === null) return 0;
   const normalPrefixUsd =
     (line.requestsPerMonth *
       line.sharedPrefixTokens *
-      model.inputPer1M) /
+      rates.inputPer1M) /
     1_000_000;
   const cachedPrefixUsd =
     (line.requestsPerMonth *
@@ -264,6 +283,7 @@ function calculateBatchSavingsCents(
 function calculateLeverBreakdown(
   line: WorkloadLine,
   streams: readonly StreamAllocation[],
+  modelChangeType: "downgrade" | "routing" | "none",
   priceBook: PriceBook,
   config: CostEngineConfig,
 ): LeverBreakdown {
@@ -291,9 +311,8 @@ function calculateLeverBreakdown(
     centsToUsd(afterModelChangeCents),
   );
 
-  let afterCachingCents = afterModelChangeCents;
   let cachingSavingsCents = 0;
-  const cacheSavingsByStream: number[] = [];
+  let batchSavings = 0;
 
   for (const stream of streams) {
     const model = findModel(priceBook, stream.modelId);
@@ -302,47 +321,47 @@ function calculateLeverBreakdown(
       ...line,
       requestsPerMonth: Math.round(line.requestsPerMonth * stream.share),
     };
-    const streamCacheSavings = cacheSavingsCents(streamLine, model);
-    cacheSavingsByStream.push(streamCacheSavings);
-    cachingSavingsCents = addCents(cachingSavingsCents, streamCacheSavings);
+    const streamCostCents = modelCostCents(streamLine, model);
+    const potentialCacheSavingsCents = Math.min(
+      streamCostCents,
+      cacheSavingsCents(streamLine, model),
+    );
+    const potentialBatchSavingsCents = calculateBatchSavingsCents(
+      streamLine,
+      model,
+      streamCostCents,
+    );
+
+    if (model.batchStacksWithCache === true) {
+      cachingSavingsCents = addCents(
+        cachingSavingsCents,
+        potentialCacheSavingsCents,
+      );
+      const afterCacheCents = Math.max(
+        0,
+        streamCostCents - potentialCacheSavingsCents,
+      );
+      batchSavings = addCents(
+        batchSavings,
+        calculateBatchSavingsCents(streamLine, model, afterCacheCents),
+      );
+    } else if (potentialCacheSavingsCents >= potentialBatchSavingsCents) {
+      cachingSavingsCents = addCents(
+        cachingSavingsCents,
+        potentialCacheSavingsCents,
+      );
+    } else {
+      batchSavings = addCents(batchSavings, potentialBatchSavingsCents);
+    }
   }
+
   cachingSavingsCents = Math.min(cachingSavingsCents, afterModelChangeCents);
-  afterCachingCents = Math.max(
+  const afterCachingCents = Math.max(
     0,
     afterModelChangeCents - cachingSavingsCents,
   );
-
-  let afterBatchCents = afterCachingCents;
-  let batchSavings = 0;
-  for (let index = 0; index < streams.length; index += 1) {
-    const stream = streams[index];
-    if (!stream) continue;
-    const model = findModel(priceBook, stream.modelId);
-    if (!model) continue;
-    const streamLine = {
-      ...line,
-      requestsPerMonth: Math.round(line.requestsPerMonth * stream.share),
-    };
-    const streamRemainingCents = roundDollarsToCents(
-      centsToUsd(afterCachingCents) * stream.share,
-    );
-    const streamBatchSavings = calculateBatchSavingsCents(
-      streamLine,
-      model,
-      streamRemainingCents,
-    );
-    const cacheSavings = cacheSavingsByStream[index] ?? 0;
-    const stacksWithCache = model.batchStacksWithCache === true;
-    batchSavings = addCents(
-      batchSavings,
-      stacksWithCache || cacheSavings === 0 ? streamBatchSavings : 0,
-    );
-  }
   batchSavings = Math.min(batchSavings, afterCachingCents);
-  afterBatchCents = Math.max(
-    0,
-    afterCachingCents - batchSavings,
-  );
+  const afterBatchCents = Math.max(0, afterCachingCents - batchSavings);
 
   const meterlineSavingsCents = roundDollarsToCents(
     centsToUsd(afterBatchCents) * config.meterlineDiscount,
@@ -352,12 +371,19 @@ function calculateLeverBreakdown(
     afterBatchCents - meterlineSavingsCents,
   );
 
-  const modelChangeSavingsCents = Math.max(
+  const totalModelStageSavingsCents = Math.max(
     0,
     baselineCents - afterModelChangeCents,
   );
+  const modelChangeSavingsCents =
+    modelChangeType === "downgrade" ? totalModelStageSavingsCents : 0;
+  const routingSavingsCents =
+    modelChangeType === "routing" ? totalModelStageSavingsCents : 0;
   const selfServeSavingsCents =
-    modelChangeSavingsCents + cachingSavingsCents + batchSavings;
+    modelChangeSavingsCents +
+    routingSavingsCents +
+    cachingSavingsCents +
+    batchSavings;
 
   return {
     baselineUsd: centsToUsd(baselineCents),
@@ -366,6 +392,7 @@ function calculateLeverBreakdown(
     afterBatchUsd: centsToUsd(afterBatchCents),
     finalMonthlyUsd: centsToUsd(finalMonthlyCents),
     modelChangeSavingsUsd: centsToUsd(modelChangeSavingsCents),
+    routingSavingsUsd: centsToUsd(routingSavingsCents),
     cachingSavingsUsd: centsToUsd(cachingSavingsCents),
     batchSavingsUsd: centsToUsd(batchSavings),
     selfServeSavingsUsd: centsToUsd(selfServeSavingsCents),
@@ -402,6 +429,7 @@ function lineTopOptions(
       const levers = calculateLeverBreakdown(
         candidateLine,
         modelChange.streams,
+        modelChange.modelChangeType,
         priceBook,
         config,
       );
@@ -413,6 +441,7 @@ function lineTopOptions(
         selfServeMonthlyUsd:
           levers.baselineUsd -
           levers.modelChangeSavingsUsd -
+          levers.routingSavingsUsd -
           levers.cachingSavingsUsd -
           levers.batchSavingsUsd,
         levers,
@@ -478,6 +507,7 @@ export function calculateReport(
     const levers = calculateLeverBreakdown(
       line,
       modelChange.streams,
+      modelChange.modelChangeType,
       priceBook,
       config,
     );

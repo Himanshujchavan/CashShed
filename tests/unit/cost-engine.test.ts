@@ -18,6 +18,46 @@ describe("cost engine", () => {
     expect(report.baselineMonthlyUsd).toBe(2500);
   });
 
+  it("calculates RAG workload lines through the same deterministic stages", () => {
+    const report = calculateReport(
+      { lines: [fixtureLine({ taskType: "rag" })] },
+      fixturePriceBook,
+      fixtureTiers,
+      fixtureConfig,
+    );
+    expect(report.lines[0]?.taskType).toBe("rag");
+  });
+
+  it("uses documented higher input rates above a model's long-context threshold", () => {
+    const priceBook = fixturePriceBook.map((model) =>
+      model.id === "fixture-current"
+        ? {
+            ...model,
+            longContextThresholdTokens: 100,
+            longContextInputPer1M: 40,
+            longContextOutputPer1M: 100,
+          }
+        : model,
+    );
+    const report = calculateReport(
+      {
+        lines: [
+          fixtureLine({
+            currentModelId: "fixture-current",
+            qualityRequirement: "must_stay_frontier",
+            requestsPerMonth: 100,
+            avgInputTokens: 200,
+            avgOutputTokens: 0,
+          }),
+        ],
+      },
+      priceBook,
+      fixtureTiers,
+      fixtureConfig,
+    );
+    expect(report.baselineMonthlyUsd).toBe(0.8);
+  });
+
   it("makes levers sum exactly to baseline minus final on a multi-lever line", () => {
     const report = calculateReport(
       { lines: [fixtureLine()] },
@@ -29,6 +69,7 @@ describe("cost engine", () => {
     if (!line) throw new Error("missing fixture line");
     const leverSum =
       line.levers.modelChangeSavingsUsd +
+      line.levers.routingSavingsUsd +
       line.levers.cachingSavingsUsd +
       line.levers.batchSavingsUsd +
       line.levers.meterlineSavingsUsd;
@@ -70,6 +111,8 @@ describe("cost engine", () => {
     );
     expect(report.lines[0]?.modelChangeType).toBe("routing");
     expect(report.lines[0]?.streams.length).toBe(2);
+    expect(report.lines[0]?.levers.routingSavingsUsd).toBeGreaterThan(0);
+    expect(report.lines[0]?.levers.modelChangeSavingsUsd).toBe(0);
   });
 
   it("never puts a must-stay-frontier line on a non-frontier stream", () => {
@@ -114,6 +157,17 @@ describe("cost engine", () => {
   });
 
   it("does not credit caching on a replaced model", () => {
+    const priceBook = fixturePriceBook.map((model) =>
+      model.id === "fixture-budget"
+        ? {
+            ...model,
+            cacheWritePer1M: null,
+            cacheReadPer1M: null,
+            cacheTtlMinutes: null,
+            minCacheablePrefixTokens: null,
+          }
+        : model,
+    );
     const report = calculateReport(
       {
         lines: [
@@ -124,12 +178,12 @@ describe("cost engine", () => {
           }),
         ],
       },
-      fixturePriceBook,
+      priceBook,
       fixtureTiers,
       fixtureConfig,
     );
     expect(report.lines[0]?.modelChangeType).toBe("downgrade");
-    expect(report.lines[0]?.levers.cachingSavingsUsd).toBeGreaterThan(0);
+    expect(report.lines[0]?.levers.cachingSavingsUsd).toBe(0);
   });
 
   it("returns zero savings for unsupported caching and batch", () => {
@@ -137,8 +191,8 @@ describe("cost engine", () => {
       {
         lines: [
           fixtureLine({
-            currentModelId: "fixture-good",
-            qualityRequirement: "good_enough",
+            currentModelId: "fixture-frontier",
+            qualityRequirement: "must_stay_frontier",
             deferrable24hShare: 0.5,
           }),
         ],
@@ -147,7 +201,8 @@ describe("cost engine", () => {
       fixtureTiers,
       fixtureConfig,
     );
-    expect(report.lines[0]?.levers.cachingSavingsUsd).toBeGreaterThanOrEqual(0);
+    expect(report.lines[0]?.levers.cachingSavingsUsd).toBe(0);
+    expect(report.lines[0]?.levers.batchSavingsUsd).toBe(0);
   });
 
   it("skips caching for a short prefix", () => {
@@ -183,7 +238,7 @@ describe("cost engine", () => {
       fixtureTiers,
       fixtureConfig,
     );
-    expect(report.lines[0]?.levers.cachingSavingsUsd).toBeGreaterThanOrEqual(0);
+    expect(report.lines[0]?.levers.cachingSavingsUsd).toBe(0);
   });
 
   it("applies batch only to the deferrable portion of remaining cost", () => {
@@ -202,6 +257,47 @@ describe("cost engine", () => {
       fixtureConfig,
     );
     expect(report.lines[0]?.levers.batchSavingsUsd).toBeGreaterThanOrEqual(0);
+  });
+
+  it("chooses batch when it saves more than a non-stacking cache", () => {
+    const report = calculateReport(
+      {
+        lines: [
+          fixtureLine({
+            currentModelId: "fixture-budget",
+            qualityRequirement: "cheapest_that_works",
+            sharedPrefixTokens: 500,
+            avgOutputTokens: 2000,
+            deferrable24hShare: 1,
+          }),
+        ],
+      },
+      fixturePriceBook,
+      fixtureTiers,
+      fixtureConfig,
+    );
+    expect(report.lines[0]?.levers.cachingSavingsUsd).toBe(0);
+    expect(report.lines[0]?.levers.batchSavingsUsd).toBeGreaterThan(0);
+  });
+
+  it("chooses cache when it saves more than a non-stacking batch", () => {
+    const report = calculateReport(
+      {
+        lines: [
+          fixtureLine({
+            currentModelId: "fixture-budget",
+            qualityRequirement: "cheapest_that_works",
+            sharedPrefixTokens: 500,
+            deferrable24hShare: 0.01,
+          }),
+        ],
+      },
+      fixturePriceBook,
+      fixtureTiers,
+      fixtureConfig,
+    );
+    expect(report.lines[0]?.levers.cachingSavingsUsd).toBeGreaterThan(0);
+    expect(report.lines[0]?.levers.batchSavingsUsd).toBe(0);
   });
 
   it("applies Meterline to remaining cost, not baseline", () => {
@@ -247,62 +343,84 @@ describe("cost engine", () => {
     expect(report.status).toBe("already_efficient");
   });
 
-  it("keeps $49.99 and $50 threshold behavior distinct", () => {
-    const fifty = calculateReport(
-      {
-        lines: [
-          fixtureLine({
-            currentModelId: "fixture-current",
-            qualityRequirement: "good_enough",
-            requestsPerMonth: 50_000,
-            avgInputTokens: 2,
-            avgOutputTokens: 0,
-          }),
-        ],
-      },
-      fixturePriceBook,
-      fixtureTiers,
-      fixtureConfig,
-    );
-    expect(fifty.selfServeSavingsUsd).toBeGreaterThanOrEqual(0);
+  it("keeps $49.99 and $50 monthly self-serve thresholds distinct", () => {
+    const makeReport = (eligibleInputRate: number) => {
+      const priceBook = fixturePriceBook.map((model) =>
+        model.id === "fixture-frontier" || model.id === "fixture-good"
+          ? { ...model, inputPer1M: eligibleInputRate }
+          : model,
+      );
+      return calculateReport(
+        {
+          lines: [
+            fixtureLine({
+              currentModelId: "fixture-current",
+              qualityRequirement: "good_enough",
+              requestsPerMonth: 5000,
+              avgInputTokens: 1000,
+              avgOutputTokens: 0,
+              sharedPrefixTokens: 0,
+              deferrable24hShare: 0,
+            }),
+          ],
+        },
+        priceBook,
+        fixtureTiers,
+        fixtureConfig,
+      );
+    };
 
-    const report4999 = calculateReport(
-      {
-        lines: [
-          fixtureLine({
-            currentModelId: "fixture-frontier",
-            qualityRequirement: "must_stay_frontier",
-            requestsPerMonth: 4999,
-            avgInputTokens: 1,
-            avgOutputTokens: 0,
-          }),
-        ],
-      },
-      fixturePriceBook,
-      fixtureTiers,
-      fixtureConfig,
-    );
+    const report4999 = makeReport(10.002);
+    expect(report4999.selfServeSavingsUsd).toBe(49.99);
     expect(report4999.status).toBe("already_efficient");
+
+    const report50 = makeReport(10);
+    expect(report50.selfServeSavingsUsd).toBe(50);
+    expect(report50.status).toBe("balanced");
   });
 
-  it("distinguishes the $1000 total-savings CTA boundary", () => {
-    const report999 = calculateReport(
-      {
-        lines: [
-          fixtureLine({
-            currentModelId: "fixture-frontier",
-            qualityRequirement: "must_stay_frontier",
-            requestsPerMonth: 1000,
-            avgInputTokens: 100,
-            avgOutputTokens: 0,
-          }),
-        ],
-      },
-      fixturePriceBook,
-      fixtureTiers,
-      fixtureConfig,
-    );
-    expect(report999.status).not.toBe("high_savings");
+  it("distinguishes $999.99, $1000, and above-$1000 total savings", () => {
+    const makeReport = (currentInputRate: number) => {
+      const priceBook = fixturePriceBook.map((model) => {
+        if (model.id === "fixture-current") {
+          return { ...model, inputPer1M: currentInputRate };
+        }
+        if (model.id === "fixture-frontier" || model.id === "fixture-good") {
+          return { ...model, inputPer1M: 10 };
+        }
+        return model;
+      });
+      return calculateReport(
+        {
+          lines: [
+            fixtureLine({
+              currentModelId: "fixture-current",
+              qualityRequirement: "good_enough",
+              requestsPerMonth: 50_000,
+              avgInputTokens: 1000,
+              avgOutputTokens: 0,
+              sharedPrefixTokens: 0,
+              deferrable24hShare: 0,
+            }),
+          ],
+        },
+        priceBook,
+        fixtureTiers,
+        fixtureConfig,
+      );
+    };
+
+    const report99999 = makeReport(27.9998);
+    expect(report99999.totalSavingsUsd).toBe(999.99);
+    expect(report99999.status).toBe("balanced");
+
+    const report1000 = makeReport(28);
+    expect(report1000.totalSavingsUsd).toBe(1000);
+    expect(report1000.status).toBe("balanced");
+
+    const report100001 = makeReport(28.0002);
+    expect(report100001.totalSavingsUsd).toBe(1000.01);
+    expect(report100001.status).toBe("high_savings");
   });
 
   it("never produces an optimized cost above baseline across seeded random lines", () => {
