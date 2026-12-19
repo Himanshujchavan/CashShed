@@ -1,4 +1,4 @@
-# TokenTrim by Meterline — LLM Cost Optimizer
+# CashShed by Meterline — LLM Cost Optimizer
 
 > **Status:** Day 1 Foundation (skeleton README; screenshots, deployed URL, and final metrics will be added on Day 6).
 
