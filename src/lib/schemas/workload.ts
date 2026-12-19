@@ -40,8 +40,7 @@ export const MAX_REQUESTS_PER_MONTH = 1_000_000_000;
 export const MAX_INPUT_TOKENS = 1_000_000;
 export const MAX_OUTPUT_TOKENS = 200_000;
 
-export const WorkloadLineSchema = z
-  .object({
+const workloadLineFields = {
     id: z.string().min(1).max(64),
     name: z.string().trim().min(1, "Workload name is required").max(80),
     taskType: TaskTypeSchema,
@@ -73,18 +72,46 @@ export const WorkloadLineSchema = z
       .max(1, "Must be between 0 and 1")
       .default(0),
     qualityRequirement: QualityRequirementSchema,
-  })
-  .superRefine((line, ctx) => {
-    if (line.sharedPrefixTokens > line.avgInputTokens) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["sharedPrefixTokens"],
-        message: "Shared prefix tokens cannot exceed average input tokens",
-      });
-    }
-  });
+  };
+
+function validateSharedPrefix(
+  line: { sharedPrefixTokens: number; avgInputTokens: number },
+  ctx: z.RefinementCtx,
+) {
+  if (line.sharedPrefixTokens > line.avgInputTokens) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["sharedPrefixTokens"],
+      message: "Shared prefix tokens cannot exceed average input tokens",
+    });
+  }
+}
+
+export const WorkloadLineSchema = z
+  .object(workloadLineFields)
+  .superRefine(validateSharedPrefix);
 
 export type WorkloadLine = z.infer<typeof WorkloadLineSchema>;
+
+const draftWorkloadLineFields = {
+  ...workloadLineFields,
+  name: z.string().trim().max(80),
+  currentModelId: z.string().max(100),
+  requestsPerMonth: z.number().int().min(0).max(MAX_REQUESTS_PER_MONTH),
+  avgInputTokens: z.number().int().min(0).max(MAX_INPUT_TOKENS),
+};
+
+export const WorkloadDraftLineSchema = z
+  .object(draftWorkloadLineFields)
+  .superRefine(validateSharedPrefix);
+
+export type WorkloadDraftLine = z.infer<typeof WorkloadDraftLineSchema>;
+
+export const WorkloadDraftSchema = z.object({
+  lines: z.array(WorkloadDraftLineSchema).max(MAX_WORKLOAD_LINES),
+});
+
+export type WorkloadDraft = z.infer<typeof WorkloadDraftSchema>;
 
 export const WorkloadInputSchema = z.object({
   lines: z

@@ -3,6 +3,7 @@ import {
   CreateLeadRequestSchema,
   IntakeRequestSchema,
   MAX_WORKLOAD_LINES,
+  WorkloadDraftSchema,
   WorkloadInputSchema,
   type WorkloadLine,
 } from "@/lib/schemas";
@@ -40,6 +41,23 @@ describe("domain schemas", () => {
       lines: [{ ...validLine, avgInputTokens: 500, sharedPrefixTokens: 800 }],
     });
     expect(parsed.success).toBe(false);
+  });
+
+  it("accepts an empty editable draft without weakening submitted workloads", () => {
+    expect(WorkloadDraftSchema.safeParse({ lines: [] }).success).toBe(true);
+    expect(
+      WorkloadInputSchema.safeParse({
+        lines: [
+          {
+            ...validLine,
+            name: "",
+            currentModelId: "",
+            requestsPerMonth: 0,
+            avgInputTokens: 0,
+          },
+        ],
+      }).success,
+    ).toBe(false);
   });
 
   it("rejects intake descriptions over 1000 characters", () => {

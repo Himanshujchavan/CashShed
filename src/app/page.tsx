@@ -1,4 +1,5 @@
 import { ArrowRight, Calculator, ShieldCheck, Sparkles } from "lucide-react";
+import { WorkloadBuilder } from "@/components/workload-builder";
 
 export default function HomePage() {
   return (
@@ -27,7 +28,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 py-16 sm:px-6">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center gap-12 px-4 py-16 sm:px-6">
         <div className="max-w-2xl space-y-6">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -42,6 +43,13 @@ export default function HomePage() {
             model right-sizing, prompt caching, batch deferral, and Meterline
             committed-use pricing.
           </p>
+          <a
+            href="#workload-builder"
+            className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground shadow-sm outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            Start a workload
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
           <div className="grid gap-4 pt-4 sm:grid-cols-3">
             <div className="rounded-lg border border-border bg-card p-4">
               <Calculator
@@ -83,6 +91,7 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+        <WorkloadBuilder />
       </main>
 
       <footer className="border-t border-border py-6">
