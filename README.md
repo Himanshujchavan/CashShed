@@ -1,4 +1,4 @@
-# TokenTrim by Meterline — LLM Cost Optimizer
+# CashShed by Meterline — LLM Cost Optimizer
 
 > **Status:** Day 3 — workload builder, server-side report API, and results page are working. Plain-English intake, public reports, and lead capture are not built yet. Screenshots and the deployed URL will be added on Day 6.
 
