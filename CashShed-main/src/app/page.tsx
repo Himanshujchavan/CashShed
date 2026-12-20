@@ -97,7 +97,7 @@ export default function HomePage() {
       <footer className="border-t border-border py-6">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 text-xs text-muted-foreground sm:px-6">
           <span>TokenTrim by Meterline</span>
-          <span>Foundation build — Day 1</span>
+          <span>Prices checked 2026-12-19</span>
         </div>
       </footer>
     </div>

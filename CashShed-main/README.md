@@ -1,6 +1,6 @@
 # TokenTrim by Meterline — LLM Cost Optimizer
 
-> **Status:** Day 1 Foundation (skeleton README; screenshots, deployed URL, and final metrics will be added on Day 6).
+> **Status:** Day 3 — workload builder, server-side report API, and results page are working. Plain-English intake, public reports, and lead capture are not built yet. Screenshots and the deployed URL will be added on Day 6.
 
 Free, no-login LLM FinOps calculator built for **Meterline**. Cold visitors can describe an LLM workload in plain English or enter structured volumes, review a deterministic cost breakdown across model right-sizing, prompt caching, batch deferral, and Meterline committed-use savings, save a report by email, and share a public URL with a dynamic Open Graph savings card.
 

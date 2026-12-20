@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  ModelTierSchema,
   QualityRequirementSchema,
   TaskTypeSchema,
   WorkloadInputSchema,
@@ -34,6 +35,9 @@ export const CandidateOptionSchema = z.object({
   modelId: z.string().min(1),
   displayName: z.string().min(1),
   provider: z.string().min(1),
+  qualityTier: ModelTierSchema,
+  inputPer1M: z.number().nonnegative().nullable(),
+  outputPer1M: z.number().nonnegative().nullable(),
   selfServeMonthlyUsd: z.number().nonnegative(),
   savingsVsBaselineUsd: z.number(),
   tradeOffNote: z.string().min(1),
@@ -45,6 +49,8 @@ export type CandidateOption = z.infer<typeof CandidateOptionSchema>;
 export const LineResultSchema = z.object({
   lineId: z.string().min(1),
   lineName: z.string().min(1),
+  currentModelId: z.string().min(1),
+  currentModelDisplayName: z.string().min(1),
   taskType: TaskTypeSchema,
   qualityRequirement: QualityRequirementSchema,
   modelChangeType: z.enum(["downgrade", "routing", "none"]),

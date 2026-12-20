@@ -5,7 +5,11 @@ import {
 } from "./constants";
 import type { Model } from "@/data/models";
 import type { ModelTierPlacement } from "@/data/model-tiers";
-import type { WorkloadLine } from "@/lib/schemas/workload";
+import type {
+  ModelTier,
+  TaskType,
+  WorkloadLine,
+} from "@/lib/schemas/workload";
 import type {
   CandidateOption,
   LeverBreakdown,
@@ -95,14 +99,41 @@ function eligibleModels(
   });
 }
 
+/**
+ * Monthly self-serve cost if the whole line ran on `model`: list price after
+ * the caching and batch levers that model supports. Ranking by this, rather
+ * than raw list price, keeps the recommendation consistent with the options
+ * table (a model with cheap cache reads can beat a cheaper-listed one).
+ */
+function leveredCostCents(
+  line: WorkloadLine,
+  model: Model,
+  priceBook: PriceBook,
+  config: CostEngineConfig,
+): number {
+  const levers = calculateLeverBreakdown(
+    line,
+    [{ modelId: model.id, modelDisplayName: model.displayName, share: 1 }],
+    "none",
+    priceBook,
+    config,
+  );
+  return roundDollarsToCents(levers.afterBatchUsd);
+}
+
 function lowestCostModel(
   line: WorkloadLine,
   models: readonly Model[],
+  priceBook: PriceBook,
+  config: CostEngineConfig,
 ): Model | null {
   return (
-    [...models].sort((a, b) => {
-      return modelCostCents(line, a) - modelCostCents(line, b);
-    })[0] ?? null
+    [...models].sort(
+      (a, b) =>
+        leveredCostCents(line, a, priceBook, config) -
+          leveredCostCents(line, b, priceBook, config) ||
+        modelCostCents(line, a) - modelCostCents(line, b),
+    )[0] ?? null
   );
 }
 
@@ -134,11 +165,16 @@ function modelChangeStreams(
   }
 
   const eligible = eligibleModels(line, priceBook, tiers);
-  const cheapestEligible = lowestCostModel(line, eligible);
+  const cheapestEligible = lowestCostModel(line, eligible, priceBook, config);
 
   if (cheapestEligible) {
-    const currentCost = modelCostCents(line, current);
-    const cheapestCost = modelCostCents(line, cheapestEligible);
+    const currentCost = leveredCostCents(line, current, priceBook, config);
+    const cheapestCost = leveredCostCents(
+      line,
+      cheapestEligible,
+      priceBook,
+      config,
+    );
     if (cheapestCost < currentCost) {
       return {
         streams: [
@@ -163,7 +199,12 @@ function modelChangeStreams(
       )?.tier;
       return tier === "budget_ok";
     });
-    const cheapestBudget = lowestCostModel(line, budgetEligible);
+    const cheapestBudget = lowestCostModel(
+      line,
+      budgetEligible,
+      priceBook,
+      config,
+    );
     if (cheapestBudget && cheapestBudget.id !== current.id) {
       const easyShare =
         config.routingEasyShare[line.taskType] ?? ROUTING_EASY_SHARE[line.taskType];
@@ -403,90 +444,109 @@ function calculateLeverBreakdown(
   };
 }
 
+function tierFor(
+  tiers: TierBook,
+  modelId: string,
+  taskType: TaskType,
+): ModelTier | undefined {
+  return tiers.find(
+    (placement) =>
+      placement.modelId === modelId && placement.taskType === taskType,
+  )?.tier;
+}
+
+const TIER_TRADE_OFFS: Readonly<Record<ModelTier, string>> = {
+  frontier: "Frontier tier for this task, so quality should match a flagship.",
+  good_enough:
+    "Mid tier for this task. Usually adequate, so check it against your own prompts.",
+  budget_ok:
+    "Budget tier for this task. Test a sample before moving production traffic.",
+  not_recommended: "Not recommended for this task type.",
+};
+
+function describeTradeOff(
+  line: WorkloadLine,
+  model: Model,
+  tier: ModelTier | undefined,
+): string {
+  if (model.id === line.currentModelId) {
+    return "Your current model, shown for comparison.";
+  }
+  const base = TIER_TRADE_OFFS[tier ?? "not_recommended"];
+  const lacksCachePricing =
+    line.sharedPrefixTokens > 0 &&
+    (model.cacheWritePer1M === null || model.cacheReadPer1M === null);
+  return lacksCachePricing
+    ? `${base} Cache pricing is not modeled for it, so prefix savings are not counted.`
+    : base;
+}
+
+/**
+ * Prices each candidate model as the sole destination for the line, so the
+ * comparison shows what that model costs on its own. Candidates must not be
+ * re-routed or re-downgraded, which would make every option cost the same.
+ */
 function lineTopOptions(
   line: WorkloadLine,
   priceBook: PriceBook,
   tiers: TierBook,
   config: CostEngineConfig,
 ): readonly CandidateOption[] {
-  const eligible = eligibleModels(line, priceBook, tiers);
-  const candidateIds = new Set<string>(eligible.map((model) => model.id));
+  const candidateIds = new Set<string>(
+    eligibleModels(line, priceBook, tiers).map((model) => model.id),
+  );
   candidateIds.add(line.currentModelId);
-  const candidates = [...candidateIds]
-    .map((modelId) => findModel(priceBook, modelId))
-    .filter((model): model is Model => model !== null);
 
-  const ranked = candidates
+  const ranked = [...candidateIds]
+    .map((modelId) => findModel(priceBook, modelId))
+    .filter((model): model is Model => model !== null)
     .map((model) => {
-      const candidateLine = { ...line, currentModelId: model.id };
-      const modelChange = modelChangeStreams(
-        candidateLine,
-        priceBook,
-        tiers,
-        config,
-      );
-      if (modelChange.streams.length === 0) return null;
       const levers = calculateLeverBreakdown(
-        candidateLine,
-        modelChange.streams,
-        modelChange.modelChangeType,
+        line,
+        [
+          {
+            modelId: model.id,
+            modelDisplayName: streamDisplayName(model),
+            share: 1,
+          },
+        ],
+        "none",
         priceBook,
         config,
       );
       return {
         model,
-        monthly: levers.selfServeSavingsUsd >= 0
-          ? levers.finalMonthlyUsd
-          : levers.baselineUsd,
-        selfServeMonthlyUsd:
-          levers.baselineUsd -
-          levers.modelChangeSavingsUsd -
-          levers.routingSavingsUsd -
-          levers.cachingSavingsUsd -
-          levers.batchSavingsUsd,
-        levers,
+        baselineUsd: levers.baselineUsd,
+        selfServeMonthlyUsd: levers.afterBatchUsd,
+        isCurrent: model.id === line.currentModelId,
       };
     })
-    .filter(
-      (
-        option,
-      ): option is {
-        model: Model;
-        monthly: number;
-        selfServeMonthlyUsd: number;
-        levers: LeverBreakdown;
-      } => option !== null,
-    )
-    .sort((a, b) => a.selfServeMonthlyUsd - b.selfServeMonthlyUsd);
-
-  const chosen: typeof ranked = [];
-  for (const option of ranked) {
-    if (chosen.length < 3) chosen.push(option);
-  }
-
-  if (!chosen.some((option) => option.model.id === line.currentModelId)) {
-    const current = ranked.find(
-      (option) => option.model.id === line.currentModelId,
+    .sort(
+      (a, b) =>
+        a.selfServeMonthlyUsd - b.selfServeMonthlyUsd ||
+        Number(b.isCurrent) - Number(a.isCurrent),
     );
-    if (current) {
-      chosen.pop();
-      chosen.push(current);
-    }
+
+  const chosen = ranked.slice(0, 3);
+  const current = ranked.find((option) => option.isCurrent);
+  if (current && !chosen.includes(current)) {
+    chosen.pop();
+    chosen.push(current);
   }
 
   return chosen.map((option) => {
-    const baseline = option.levers.baselineUsd;
+    const tier = tierFor(tiers, option.model.id, line.taskType);
     return {
       modelId: option.model.id,
       displayName: option.model.displayName,
       provider: option.model.provider,
+      qualityTier: tier ?? "not_recommended",
+      inputPer1M: option.model.inputPer1M,
+      outputPer1M: option.model.outputPer1M,
       selfServeMonthlyUsd: option.selfServeMonthlyUsd,
-      savingsVsBaselineUsd: baseline - option.selfServeMonthlyUsd,
-      tradeOffNote:
-        option.model.id === line.currentModelId
-          ? "Reference: keep the current model; it is included for comparison."
-          : "Quality-capable candidate based on the task's tier placement; confirm behavior before switching.",
-      isCurrent: option.model.id === line.currentModelId,
+      savingsVsBaselineUsd: option.baselineUsd - option.selfServeMonthlyUsd,
+      tradeOffNote: describeTradeOff(line, option.model, tier),
+      isCurrent: option.isCurrent,
     };
   });
 }
@@ -525,9 +585,12 @@ export function calculateReport(
       roundDollarsToCents(levers.meterlineSavingsUsd),
     );
 
+    const currentModel = findModel(priceBook, line.currentModelId);
     lineResults.push({
       lineId: line.id,
       lineName: line.name,
+      currentModelId: line.currentModelId,
+      currentModelDisplayName: currentModel?.displayName ?? line.currentModelId,
       taskType: line.taskType,
       qualityRequirement: line.qualityRequirement,
       modelChangeType: modelChange.modelChangeType,

@@ -483,4 +483,113 @@ describe("cost engine", () => {
       ),
     ).toBe(true);
   });
+  describe("top options comparison", () => {
+    const run = () =>
+      calculateReport(
+        { lines: [fixtureLine({ qualityRequirement: "good_enough" })] },
+        fixturePriceBook,
+        fixtureTiers,
+        fixtureConfig,
+      ).lines[0]?.topOptions ?? [];
+
+    it("prices each option on its own instead of re-optimising it", () => {
+      const options = run();
+      const byId = new Map(options.map((option) => [option.modelId, option]));
+      // 100M input + 10M output tokens at each fixture model's list price.
+      expect(byId.get("fixture-good")?.selfServeMonthlyUsd).toBe(650);
+      expect(byId.get("fixture-frontier")?.selfServeMonthlyUsd).toBe(1300);
+      expect(new Set(options.map((o) => o.selfServeMonthlyUsd)).size).toBe(
+        options.length,
+      );
+    });
+
+    it("keeps the current model's own cost above cheaper options", () => {
+      const options = run();
+      const current = options.find((option) => option.isCurrent);
+      expect(current).toBeDefined();
+      expect(current?.selfServeMonthlyUsd).toBeLessThan(2500);
+      expect(current?.selfServeMonthlyUsd).toBeGreaterThan(1300);
+      const costs = options.map((option) => option.selfServeMonthlyUsd);
+      expect(costs).toEqual([...costs].sort((a, b) => a - b));
+    });
+
+    it("explains each option with its tier and a specific trade-off", () => {
+      const options = run();
+      const good = options.find((option) => option.modelId === "fixture-good");
+      expect(good?.qualityTier).toBe("good_enough");
+      expect(good?.tradeOffNote).toContain("Mid tier");
+      expect(good?.tradeOffNote).toContain("Cache pricing is not modeled");
+      const current = options.find((option) => option.isCurrent);
+      expect(current?.tradeOffNote).toBe(
+        "Your current model, shown for comparison.",
+      );
+    });
+  });
+
+  it("exposes the current model name on each line result", () => {
+    const report = calculateReport(
+      { lines: [fixtureLine()] },
+      fixturePriceBook,
+      fixtureTiers,
+      fixtureConfig,
+    );
+    expect(report.lines[0]?.currentModelDisplayName).toBe("Fixture Current");
+  });
+  it("recommends the model that is cheapest after caching, not by list price", () => {
+    const base = fixturePriceBook[2]!;
+    const plainCheap = {
+      ...base,
+      id: "fixture-plain-cheap",
+      displayName: "Fixture Plain Cheap",
+      inputPer1M: 2,
+      outputPer1M: 6,
+      cacheWritePer1M: null,
+      cacheReadPer1M: null,
+      cacheTtlMinutes: null,
+      minCacheablePrefixTokens: null,
+      batchDiscountPct: null,
+      batchStacksWithCache: null,
+    };
+    // Higher list price than plainCheap, but cache reads are far cheaper.
+    const cacheFriendly = {
+      ...plainCheap,
+      id: "fixture-cache-friendly",
+      displayName: "Fixture Cache Friendly",
+      inputPer1M: 2.2,
+      outputPer1M: 6.6,
+      cacheWritePer1M: 0.5,
+      cacheReadPer1M: 0.1,
+      cacheTtlMinutes: 10,
+      minCacheablePrefixTokens: 100,
+    };
+    const book = [fixturePriceBook[3]!, plainCheap, cacheFriendly];
+    const tiers = book.map((model) => ({
+      modelId: model.id,
+      taskType: "chat" as const,
+      tier:
+        model.id === "fixture-current"
+          ? ("good_enough" as const)
+          : ("budget_ok" as const),
+      evidenceUrl: "fixture",
+      rationale: "Synthetic fixture.",
+      isJudgmentCall: false,
+    }));
+
+    const [line] = calculateReport(
+      {
+        lines: [
+          fixtureLine({
+            qualityRequirement: "cheapest_that_works",
+            deferrable24hShare: 0,
+          }),
+        ],
+      },
+      book,
+      tiers,
+      fixtureConfig,
+    ).lines;
+
+    expect(line?.streams[0]?.modelId).toBe("fixture-cache-friendly");
+    expect(line?.topOptions[0]?.modelId).toBe("fixture-cache-friendly");
+  });
 });
