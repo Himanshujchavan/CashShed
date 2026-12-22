@@ -1,6 +1,6 @@
 import {
-  ReportResultSchema,
-  type ReportResult,
+  CreateReportResponseSchema,
+  type CreateReportResponse,
 } from "@/lib/schemas/report";
 import type { WorkloadInput } from "@/lib/schemas/workload";
 
@@ -46,7 +46,7 @@ async function readErrorBody(
 export async function requestReport(
   workload: WorkloadInput,
   signal?: AbortSignal,
-): Promise<ReportResult> {
+): Promise<CreateReportResponse> {
   const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   let response: Response;
   try {
@@ -70,7 +70,7 @@ export async function requestReport(
     throw new ReportRequestError(message, details);
   }
 
-  const parsed = ReportResultSchema.safeParse(await response.json());
+  const parsed = CreateReportResponseSchema.safeParse(await response.json());
   if (!parsed.success) {
     throw new ReportRequestError(
       "The server returned an unexpected report. Try again.",

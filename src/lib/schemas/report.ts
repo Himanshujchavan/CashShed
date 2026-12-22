@@ -87,5 +87,12 @@ export const ReportResultSchema = z.object({
 
 export type ReportResult = z.infer<typeof ReportResultSchema>;
 
+export const CreateReportResponseSchema = z.object({
+  report: ReportResultSchema,
+  slug: z.string().regex(/^[A-Za-z0-9_-]{16}$/),
+});
+
+export type CreateReportResponse = z.infer<typeof CreateReportResponseSchema>;
+
 export const CreateReportRequestSchema = WorkloadInputSchema;
 export type CreateReportRequest = z.infer<typeof CreateReportRequestSchema>;

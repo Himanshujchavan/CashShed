@@ -5,15 +5,17 @@ import { HeadlineNumbers } from "./headline-numbers";
 import { LeverLadder } from "./lever-ladder";
 import { LineBreakdown } from "./line-breakdown";
 import { NextStep } from "./next-step";
+import { ReportActions } from "./report-actions";
 
 type Props = {
   report: ReportResult;
+  slug: string;
   /** Lets the page move focus here when a new report arrives. */
   headingRef?: Ref<HTMLHeadingElement>;
   isStale?: boolean;
 };
 
-export function ReportView({ report, headingRef, isStale = false }: Props) {
+export function ReportView({ report, slug, headingRef, isStale = false }: Props) {
   return (
     <section aria-labelledby="report-title" className="w-full max-w-3xl space-y-8">
       <div className="space-y-2">
@@ -33,6 +35,7 @@ export function ReportView({ report, headingRef, isStale = false }: Props) {
       </div>
       <HeadlineNumbers report={report} />
       <NextStep report={report} />
+      <ReportActions report={report} slug={slug} />
       <LeverLadder report={report} />
       <LineBreakdown lines={report.lines} />
       <Assumptions report={report} />

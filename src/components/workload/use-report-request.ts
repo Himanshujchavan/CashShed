@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ReportRequestError, requestReport } from "@/lib/report/client";
-import type { ReportResult } from "@/lib/schemas/report";
+import type { CreateReportResponse } from "@/lib/schemas/report";
 import type { WorkloadInput } from "@/lib/schemas/workload";
 
 type RequestError = { message: string; details: readonly string[] };
 
 type RequestState = {
   status: "idle" | "loading" | "success" | "error";
-  report: ReportResult | null;
+  report: CreateReportResponse | null;
   /** Serialized workload the current report was calculated from. */
   submittedKey: string | null;
   error: RequestError | null;

@@ -38,5 +38,63 @@ flowchart LR
   recommendation always matches the cheapest row in the options table.
 - Each top-3 option is priced as the sole destination for the line. It is not
   re-routed or re-downgraded.
-- Rate limiting and the daily spend cap arrive with the intake endpoint (Day 4).
-  `/api/report` makes no LLM call, so it cannot spend LLM budget.
+- `/api/report` makes no LLM call, so it cannot spend LLM budget. It is still
+  rate limited per IP (60 per 10 minutes) and fails open if Redis is down.
+
+## Plain-English intake (Day 4)
+
+```mermaid
+flowchart TD
+  T[Text box, max 1,000 chars] --> A[POST /api/intake]
+  A --> G1{Enabled and priced?}
+  G1 -->|no| M[Manual form message]
+  G1 --> G2[Size and Zod checks]
+  G2 --> G3[Per-IP burst and daily limits]
+  G3 --> G4[Atomic reserve of worst-case cost]
+  G4 -->|cap reached| M
+  G4 --> L[One LLM call: temp 0, 1,200 token cap, 10 s, no retry]
+  L --> V[Zod validate output]
+  V -->|invalid| M
+  V --> C[Convert: alias models, clamp, mark inferred]
+  C --> R[Editable fieldsets with Inferred badges]
+  R -->|person presses Calculate| E[POST /api/report, deterministic engine]
+```
+
+- The model only reads facts from the text. Model names, bounds, rounding and
+  every number the engine sees are resolved in plain code, and the person
+  reviews them first. No cost is calculated until they press Calculate.
+- Every refusal returns `{fallback: "manual", code, reason}` and leaves the
+  manual form fully usable. AI off, cap hit, rate limit, timeout and bad output
+  all end in the same place.
+
+### How LLM cost and latency stay bounded
+
+| Control | Value | Effect |
+| --- | --- | --- |
+| Input length | 1,000 characters, 8 KB body | Caps prompt size. |
+| Output length | 1,200 tokens, temperature 0 | Caps reply size and variance. |
+| Calls per request | 1, no retries | A retry would spend again. |
+| Timeout | 10 s server, 15 s browser | Bounds latency. |
+| Per-IP limits | 6 per 10 minutes, 20 per day | Stops one visitor draining the cap. |
+| Daily spend cap | `DAILY_LLM_BUDGET_USD`, clamped to $3.00 | Hard ceiling, below the brief's $5/day. |
+| Provider-side limit | Set a hard limit on the key's dashboard | Second line of defence. |
+
+The cap is enforced by **reserving the worst-case cost before the call**
+(prompt bytes plus 1,200 output tokens at the model's price) in one atomic
+Redis script, then settling to actual usage afterwards. Because the check and
+the add happen together, concurrent requests cannot overshoot the cap.
+
+**What happens when the cap is hit:** the request is refused with
+`budget_exhausted` before any LLM call, the visitor sees "AI intake has reached
+its daily limit. Enter your workload below.", and everything else keeps
+working. The counter is keyed by UTC date, so a fresh budget opens at 00:00 UTC.
+
+**If Redis is down:** intake fails closed (no LLM call, same manual-form
+message). An unguarded call is the one outcome that must not happen. Reports
+fail open instead, because they cost nothing.
+
+**Known limits:** per-IP limiting trusts the first `x-forwarded-for` entry,
+which Vercel sets itself. Behind a proxy that appends, a caller could vary it,
+so the daily cap, not the IP limit, is the real cost control. Intake is off
+until `INTAKE_INPUT_PER_1M` and `INTAKE_OUTPUT_PER_1M` are set, since the
+worst-case cost cannot be computed without them.

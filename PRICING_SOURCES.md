@@ -28,3 +28,14 @@ not production-catalog prices and are excluded from cost calculations.
 | --- | --- | --- | --- |
 | DeepSeek | mid | The official API pricing page lists only DeepSeek V4 Pro and V4.1 Flash model families. | https://api-docs.deepseek.com/quick_start/pricing/ |
 | Groq | mid | The current official supported-model list exposes Llama 3.3 70B and Llama 3.1 8B, but no third Llama size with public token pricing. | https://console.groq.com/docs/models |
+
+## LLM intake model (operating cost, not a recommendation)
+
+The plain-English intake call is paid for by this project, so its price is
+needed to enforce the daily spend cap. Copy the model's price from the
+provider's official pricing page into the environment variables below and
+record the source here. Intake stays off until both prices are set.
+
+| Model (`INTAKE_MODEL`) | Input / 1M (`INTAKE_INPUT_PER_1M`) | Output / 1M (`INTAKE_OUTPUT_PER_1M`) | Official source | Checked |
+| --- | ---: | ---: | --- | --- |
+| to fill | to fill | to fill | to fill | to fill |

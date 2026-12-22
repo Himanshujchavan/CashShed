@@ -38,6 +38,20 @@ for (const gap of MODEL_CATALOG_GAPS) {
   );
 }
 
+pricingLines.push(
+  "",
+  "## LLM intake model (operating cost, not a recommendation)",
+  "",
+  "The plain-English intake call is paid for by this project, so its price is",
+  "needed to enforce the daily spend cap. Copy the model's price from the",
+  "provider's official pricing page into the environment variables below and",
+  "record the source here. Intake stays off until both prices are set.",
+  "",
+  "| Model (`INTAKE_MODEL`) | Input / 1M (`INTAKE_INPUT_PER_1M`) | Output / 1M (`INTAKE_OUTPUT_PER_1M`) | Official source | Checked |",
+  "| --- | ---: | ---: | --- | --- |",
+  "| to fill | to fill | to fill | to fill | to fill |",
+);
+
 write("PRICING_SOURCES.md", `${pricingLines.join("\n")}\n`);
 
 const tierLines = [

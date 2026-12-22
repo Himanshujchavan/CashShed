@@ -15,3 +15,10 @@ One-line log of ambiguous decisions (`YYYY-MM-DD | Decision | Reason`).
 - 2026-12-19 | For non-stacking cache and batch, apply whichever independent lever saves more per stream | Applying both would double count, while dropping batch categorically can miss a larger valid saving.
 - 2026-12-19 | Treat Mistral Large 4 as a reasoning model for the hidden-reasoning cost warning | Mistral describes the model as a hybrid instruct/reasoning model; confirm provider billing treatment before estimating hidden reasoning-token volume.
 - 2026-12-19 | Mark every task-tier placement as a judgment call until task-specific benchmark evidence is added | Provider model-class documentation supports provisional groupings but does not establish per-task quality.
+- 2026-12-21 | The intake model returns the model name as typed; code maps it to a priced catalog ID | A model cannot invent an ID or price, and every alias match is shown as inferred for the person to confirm.
+- 2026-12-21 | Reserve worst-case LLM cost before the call, then settle to actual usage | Check-and-add in one atomic Redis script means concurrent requests cannot overshoot the daily cap.
+- 2026-12-21 | Intake fails closed when Redis is unavailable; reports fail open | An unguarded LLM call is the one unacceptable outcome, while the deterministic report costs nothing.
+- 2026-12-21 | Intake stays off until the intake model's per-token prices are configured | Without them the worst-case call cost, and so the spend cap, cannot be computed. The price must come from the provider's official page.
+- 2026-12-21 | Plain `fetch` for the LLM and Upstash instead of SDKs | No new dependencies, a smaller bundle, and both are fully testable with a stub fetch. The client speaks the OpenAI-compatible chat-completions format.
+- 2026-12-21 | A single retry-free LLM call per request | A retry would double worst-case spend; the manual form is the fallback.
+- 2026-12-21 | Intake appends lines instead of replacing the form | Typing a description must never destroy workloads the person already entered.

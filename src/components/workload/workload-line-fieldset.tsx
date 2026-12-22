@@ -13,6 +13,7 @@ import { taskLabel } from "@/lib/report/format";
 import { Field, NumberField, SelectField, controlClassName } from "./form-field";
 import { fieldDomId, type LineFieldErrors } from "./field-errors";
 import { modelProviders, modelsForProvider } from "./model-options";
+import { inputTokensChange } from "./workload-draft";
 
 const QUALITY_LABELS: Readonly<Record<(typeof QUALITY_REQUIREMENTS)[number], string>> = {
   must_stay_frontier: "Must stay frontier",
@@ -37,6 +38,8 @@ type Props = {
   line: WorkloadDraftLine;
   index: number;
   errors: LineFieldErrors;
+  /** Draft field names AI intake estimated and the person has not edited. */
+  inferred: ReadonlySet<string>;
   onChange: (changes: Partial<WorkloadDraftLine>) => void;
   onRemove: () => void;
 };
@@ -45,6 +48,7 @@ export function WorkloadLineFieldset({
   line,
   index,
   errors,
+  inferred,
   onChange,
   onRemove,
 }: Props) {
@@ -57,7 +61,12 @@ export function WorkloadLineFieldset({
         Workload {index + 1}
       </legend>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id={id("name")} label="Workload name" error={errors.name}>
+        <Field
+          id={id("name")}
+          label="Workload name"
+          error={errors.name}
+          inferred={inferred.has("name")}
+        >
           {(control) => (
             <input
               {...control}
@@ -72,6 +81,7 @@ export function WorkloadLineFieldset({
 
         <SelectField
           id={id("currentProvider")}
+          inferred={inferred.has("currentModelId")}
           label="Provider"
           value={line.currentProvider}
           options={PROVIDER_OPTIONS}
@@ -84,6 +94,7 @@ export function WorkloadLineFieldset({
 
         <SelectField
           id={id("currentModelId")}
+          inferred={inferred.has("currentModelId")}
           label="Current model"
           hint="Only models with source-verified prices are listed."
           error={errors.currentModelId}
@@ -99,6 +110,7 @@ export function WorkloadLineFieldset({
 
         <SelectField
           id={id("taskType")}
+          inferred={inferred.has("taskType")}
           label="Task type"
           value={line.taskType}
           options={TASK_OPTIONS}
@@ -110,6 +122,7 @@ export function WorkloadLineFieldset({
 
         <SelectField
           id={id("qualityRequirement")}
+          inferred={inferred.has("qualityRequirement")}
           label="Quality requirement"
           hint="Model changes and routing respect this requirement."
           value={line.qualityRequirement}
@@ -122,6 +135,7 @@ export function WorkloadLineFieldset({
 
         <NumberField
           id={id("requestsPerMonth")}
+          inferred={inferred.has("requestsPerMonth")}
           label="Requests per month"
           error={errors.requestsPerMonth}
           value={line.requestsPerMonth}
@@ -133,6 +147,7 @@ export function WorkloadLineFieldset({
 
         <NumberField
           id={id("avgInputTokens")}
+          inferred={inferred.has("avgInputTokens")}
           label="Average input tokens"
           error={errors.avgInputTokens}
           value={line.avgInputTokens}
@@ -140,18 +155,13 @@ export function WorkloadLineFieldset({
           max={MAX_INPUT_TOKENS}
           blankWhenZero
           onChange={(avgInputTokens) =>
-            onChange({
-              avgInputTokens,
-              sharedPrefixTokens: Math.min(
-                line.sharedPrefixTokens,
-                avgInputTokens,
-              ),
-            })
+            onChange(inputTokensChange(line, avgInputTokens))
           }
         />
 
         <NumberField
           id={id("avgOutputTokens")}
+          inferred={inferred.has("avgOutputTokens")}
           label="Average output tokens"
           error={errors.avgOutputTokens}
           value={line.avgOutputTokens}
@@ -163,6 +173,7 @@ export function WorkloadLineFieldset({
 
         <NumberField
           id={id("sharedPrefixTokens")}
+          inferred={inferred.has("sharedPrefixTokens")}
           label="Shared prompt prefix tokens"
           hint="System prompt or shared context. Use 0 if none."
           error={errors.sharedPrefixTokens}
@@ -174,6 +185,7 @@ export function WorkloadLineFieldset({
 
         <NumberField
           id={id("deferrable24hShare")}
+          inferred={inferred.has("deferrable24hShare")}
           label="Requests that can wait 24 hours (%)"
           hint="Enter 0 to 100. Use 0 for real-time traffic."
           error={errors.deferrable24hShare}

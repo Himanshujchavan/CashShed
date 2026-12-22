@@ -70,6 +70,12 @@ export function useWorkloadDraft() {
     [],
   );
 
+  const appendLines = useCallback(
+    (lines: readonly WorkloadDraftLine[]) =>
+      dispatch({ type: "append-lines", lines }),
+    [],
+  );
+
   return {
     draft: state.draft,
     hydrated: state.hydrated,
@@ -78,5 +84,6 @@ export function useWorkloadDraft() {
     removeLine,
     updateLine,
     replaceLines,
+    appendLines,
   };
 }

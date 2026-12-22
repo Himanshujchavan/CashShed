@@ -34,6 +34,7 @@ export type DraftAction =
   | { type: "remove-line"; id: string }
   | { type: "update-line"; id: string; changes: Partial<WorkloadDraftLine> }
   | { type: "replace-lines"; lines: readonly WorkloadDraftLine[] }
+  | { type: "append-lines"; lines: readonly WorkloadDraftLine[] }
   | { type: "storage-error" };
 
 export const initialDraftState: DraftState = {
@@ -74,6 +75,20 @@ export function presetToDraftLines(
 
 export function findPreset(id: string): WorkloadPreset | undefined {
   return WORKLOAD_PRESETS.find((preset) => preset.id === id);
+}
+
+/**
+ * Changes to apply when input tokens are edited. The shared prefix is only
+ * touched when it would otherwise exceed the new input size, so editing one
+ * field does not silently mark another as reviewed.
+ */
+export function inputTokensChange(
+  line: Pick<WorkloadDraftLine, "sharedPrefixTokens">,
+  avgInputTokens: number,
+): Partial<WorkloadDraftLine> {
+  return line.sharedPrefixTokens > avgInputTokens
+    ? { avgInputTokens, sharedPrefixTokens: avgInputTokens }
+    : { avgInputTokens };
 }
 
 export function parseSavedDraft(value: string): WorkloadDraft | null {
@@ -122,6 +137,13 @@ export function draftReducer(
     case "replace-lines":
       return persistable(state, {
         lines: action.lines.slice(0, MAX_WORKLOAD_LINES),
+      });
+    case "append-lines":
+      return persistable(state, {
+        lines: [...state.draft.lines, ...action.lines].slice(
+          0,
+          MAX_WORKLOAD_LINES,
+        ),
       });
     case "update-line": {
       const draft = {

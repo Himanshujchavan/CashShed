@@ -38,7 +38,11 @@ export function fieldDomId(lineId: string, field: string): string {
   return `line-${lineId}-${field}`;
 }
 
-/** DOM id of the first input that has an error, in form order. */
+/**
+ * DOM id of the first input that has an error, in form order. The model
+ * dropdown is disabled until a provider is chosen and cannot take focus, so a
+ * missing model sends focus to the provider dropdown instead.
+ */
 export function firstErrorDomId(
   draft: WorkloadDraft,
   errors: FieldErrors,
@@ -46,7 +50,10 @@ export function firstErrorDomId(
   for (const line of draft.lines) {
     const lineErrors = errors[line.id];
     const field = lineErrors ? Object.keys(lineErrors)[0] : undefined;
-    if (field) return fieldDomId(line.id, field);
+    if (!field) continue;
+    return field === "currentModelId" && line.currentProvider === ""
+      ? fieldDomId(line.id, "currentProvider")
+      : fieldDomId(line.id, field);
   }
   return null;
 }

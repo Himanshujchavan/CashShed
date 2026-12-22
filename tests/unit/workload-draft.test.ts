@@ -9,6 +9,7 @@ import {
   createEmptyLine,
   draftReducer,
   initialDraftState,
+  inputTokensChange,
   presetToDraftLines,
 } from "@/components/workload/workload-draft";
 import {
@@ -48,6 +49,18 @@ describe("draft reducer", () => {
   });
 });
 
+describe("input token edits", () => {
+  it("leaves the shared prefix alone unless it would exceed the input", () => {
+    expect(inputTokensChange({ sharedPrefixTokens: 500 }, 3_100)).toEqual({
+      avgInputTokens: 3_100,
+    });
+    expect(inputTokensChange({ sharedPrefixTokens: 500 }, 200)).toEqual({
+      avgInputTokens: 200,
+      sharedPrefixTokens: 200,
+    });
+  });
+});
+
 describe("field errors", () => {
   it("maps schema issues onto the line and field they belong to", () => {
     const draft = { lines: [createEmptyLine("a"), createEmptyLine("b")] };
@@ -65,6 +78,26 @@ describe("field errors", () => {
     if (parsed.success) throw new Error("expected validation to fail");
     const { fieldErrors } = collectFieldErrors(draft, parsed.error.issues);
     expect(firstErrorDomId(draft, fieldErrors)).toBe("line-a-name");
+  });
+
+  it("focuses the provider when the model is missing, since the model select is disabled", () => {
+    const draft = {
+      lines: [
+        {
+          ...createEmptyLine("a"),
+          name: "Bot",
+          requestsPerMonth: 10,
+          avgInputTokens: 10,
+        },
+      ],
+    };
+    const parsed = WorkloadInputSchema.safeParse(draft);
+    if (parsed.success) throw new Error("expected validation to fail");
+    const { fieldErrors } = collectFieldErrors(draft, parsed.error.issues);
+    expect(Object.keys(fieldErrors.a ?? {})[0]).toBe("currentModelId");
+    expect(firstErrorDomId(draft, fieldErrors)).toBe("line-a-currentProvider");
+    const withProvider = { lines: [{ ...draft.lines[0]!, currentProvider: "OpenAI" }] };
+    expect(firstErrorDomId(withProvider, fieldErrors)).toBe("line-a-currentModelId");
   });
 
   it("reports an empty workload as a form-level error", () => {

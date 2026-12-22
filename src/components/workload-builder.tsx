@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { IntakePanel } from "@/components/intake/intake-panel";
+import { IntakeReview } from "@/components/intake/intake-review";
 import { ReportView } from "@/components/results/report-view";
 import { WORKLOAD_PRESETS } from "@/data/presets";
+import type { IntakeSuccessResponse } from "@/lib/schemas/intake";
 import {
   MAX_WORKLOAD_LINES,
   WorkloadInputSchema,
@@ -16,6 +19,7 @@ import {
 } from "./workload/field-errors";
 import { useReportRequest } from "./workload/use-report-request";
 import { useWorkloadDraft } from "./workload/use-workload-draft";
+import { providerForModel } from "./workload/model-options";
 import { presetToDraftLines } from "./workload/workload-draft";
 import { WorkloadLineFieldset } from "./workload/workload-line-fieldset";
 
@@ -28,11 +32,20 @@ export function WorkloadBuilder() {
     removeLine,
     updateLine,
     replaceLines,
+    appendLines,
   } = useWorkloadDraft();
   const request = useReportRequest();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const reportHeading = useRef<HTMLHeadingElement>(null);
+  const reviewCount = useRef(0);
+  const [review, setReview] = useState<{
+    id: number;
+    assumptions: readonly string[];
+    warnings: readonly string[];
+  } | null>(null);
+  // Fields AI intake estimated, per line id. Editing a field clears its badge.
+  const [inferred, setInferred] = useState<Record<string, readonly string[]>>({});
 
   // Move focus to the results so keyboard and screen-reader users land on them.
   useEffect(() => {
@@ -48,6 +61,17 @@ export function WorkloadBuilder() {
   const handleLineChange = useCallback(
     (id: string, changes: Partial<WorkloadDraftLine>) => {
       updateLine(id, changes);
+      setInferred((previous) => {
+        const current = previous[id];
+        if (!current) return previous;
+        const edited = new Set(Object.keys(changes));
+        // Changing the provider also resets the model, so both are now the person's own.
+        if (edited.has("currentProvider")) edited.add("currentModelId");
+        return {
+          ...previous,
+          [id]: current.filter((field) => !edited.has(field)),
+        };
+      });
       setFieldErrors((previous) => {
         const lineErrors = previous[id];
         if (!lineErrors) return previous;
@@ -58,6 +82,32 @@ export function WorkloadBuilder() {
     },
     [updateLine],
   );
+
+  function handleIntakeResult(result: IntakeSuccessResponse) {
+    const room = MAX_WORKLOAD_LINES - draft.lines.length;
+    const accepted = result.lines.slice(0, Math.max(0, room));
+    const warnings = [...result.warnings];
+    if (accepted.length < result.lines.length) {
+      warnings.push(
+        `Only ${accepted.length} of ${result.lines.length} workloads fit, since a report holds at most ${MAX_WORKLOAD_LINES}. Remove a workload to add the rest.`,
+      );
+    }
+    const newLines = accepted.map((line) => ({
+      ...line,
+      id: crypto.randomUUID(),
+      currentModelId: line.currentModelId ?? "",
+      currentProvider: providerForModel(line.currentModelId ?? ""),
+    }));
+    const newInferred: Record<string, readonly string[]> = {};
+    newLines.forEach((line, index) => {
+      const fields = result.inferred[String(index)];
+      if (fields) newInferred[line.id] = fields;
+    });
+    appendLines(newLines);
+    setInferred((previous) => ({ ...previous, ...newInferred }));
+    reviewCount.current += 1;
+    setReview({ id: reviewCount.current, assumptions: result.assumptions, warnings });
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -93,10 +143,22 @@ export function WorkloadBuilder() {
             Enter your LLM usage
           </h2>
           <p className="text-sm leading-6 text-muted-foreground">
-            Add one line per workload. Your draft is stored only in this
-            browser, and no login is needed.
+            Describe your usage in words, or add one line per workload. Your
+            draft is stored only in this browser, and no login is needed.
           </p>
         </div>
+
+        <IntakePanel onResult={handleIntakeResult} disabled={!hydrated} />
+
+        {review ? (
+          <div className="mb-6">
+            <IntakeReview
+              key={review.id}
+              assumptions={review.assumptions}
+              warnings={review.warnings}
+            />
+          </div>
+        ) : null}
 
         <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           {draft.lines.map((line, index) => (
@@ -105,6 +167,7 @@ export function WorkloadBuilder() {
               line={line}
               index={index}
               errors={fieldErrors[line.id] ?? {}}
+              inferred={new Set(inferred[line.id] ?? [])}
               onChange={(changes) => handleLineChange(line.id, changes)}
               onRemove={() => removeLine(line.id)}
             />
@@ -189,7 +252,8 @@ export function WorkloadBuilder() {
 
       {request.report ? (
         <ReportView
-          report={request.report}
+          report={request.report.report}
+          slug={request.report.slug}
           headingRef={reportHeading}
           isStale={isStale}
         />

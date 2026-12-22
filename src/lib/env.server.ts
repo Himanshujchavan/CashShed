@@ -3,6 +3,12 @@ import { z } from "zod";
 
 const MAX_DAILY_LLM_BUDGET_USD = 3.0;
 
+/** Treats an empty env string as "not set" before coercing to a number. */
+const optionalPositiveNumber = z.preprocess(
+  (value) => (value === "" || value === undefined ? undefined : value),
+  z.coerce.number().positive().optional(),
+);
+
 const serverEnvSchema = z
   .object({
     NODE_ENV: z
@@ -15,6 +21,18 @@ const serverEnvSchema = z
       .transform((value) => value === "true"),
     INTAKE_MODEL: z.string().min(1).default("gpt-4o-mini"),
     INTAKE_API_KEY: z.string().min(1, "INTAKE_API_KEY is required"),
+    // OpenAI-compatible chat-completions endpoint for the intake model.
+    INTAKE_BASE_URL: z
+      .string()
+      .url()
+      .default("https://api.openai.com/v1"),
+    INTAKE_RESPONSE_FORMAT: z
+      .enum(["json_schema", "json_object"])
+      .default("json_schema"),
+    // USD per 1M tokens for the intake model, from the provider's official
+    // pricing page. Without both, intake stays off: spend cannot be bounded.
+    INTAKE_INPUT_PER_1M: optionalPositiveNumber,
+    INTAKE_OUTPUT_PER_1M: optionalPositiveNumber,
     DAILY_LLM_BUDGET_USD: z.coerce
       .number()
       .positive("DAILY_LLM_BUDGET_USD must be positive")
@@ -31,6 +49,16 @@ const serverEnvSchema = z
     CRON_SECRET: z.string().optional().or(z.literal("")),
   })
   .superRefine((env, ctx) => {
+    if (
+      env.NODE_ENV === "production" &&
+      !env.INTAKE_BASE_URL.startsWith("https://")
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["INTAKE_BASE_URL"],
+        message: "INTAKE_BASE_URL must use https in production",
+      });
+    }
     if (env.NODE_ENV === "production") {
       if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) {
         ctx.addIssue({
@@ -77,6 +105,13 @@ const SKIP_FALLBACK: ServerEnv = {
   AI_INTAKE_ENABLED: process.env.AI_INTAKE_ENABLED !== "false",
   INTAKE_MODEL: process.env.INTAKE_MODEL ?? "gpt-4o-mini",
   INTAKE_API_KEY: process.env.INTAKE_API_KEY ?? "skipped-validation",
+  INTAKE_BASE_URL: process.env.INTAKE_BASE_URL ?? "https://api.openai.com/v1",
+  INTAKE_RESPONSE_FORMAT:
+    process.env.INTAKE_RESPONSE_FORMAT === "json_object"
+      ? "json_object"
+      : "json_schema",
+  INTAKE_INPUT_PER_1M: Number(process.env.INTAKE_INPUT_PER_1M) || undefined,
+  INTAKE_OUTPUT_PER_1M: Number(process.env.INTAKE_OUTPUT_PER_1M) || undefined,
   DAILY_LLM_BUDGET_USD: Math.min(
     Number(process.env.DAILY_LLM_BUDGET_USD) || 1.5,
     MAX_DAILY_LLM_BUDGET_USD,

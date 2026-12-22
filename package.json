@@ -14,7 +14,8 @@
     "docs:generate": "tsx scripts/gen-docs.ts",
     "check:data": "tsx scripts/check-data-integrity.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "eval:intake": "tsx scripts/run-intake-evals.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

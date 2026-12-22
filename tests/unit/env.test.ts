@@ -57,4 +57,29 @@ describe("env validation", () => {
       /Invalid server environment variables/,
     );
   });
+
+  it("treats blank intake prices as unset, so intake stays off", async () => {
+    setMinimalServerEnv({ INTAKE_INPUT_PER_1M: "", INTAKE_OUTPUT_PER_1M: "" });
+    vi.resetModules();
+    const { envServer } = await import("@/lib/env.server");
+    expect(envServer.INTAKE_INPUT_PER_1M).toBeUndefined();
+    expect(envServer.INTAKE_OUTPUT_PER_1M).toBeUndefined();
+  });
+
+  it("reads intake prices and refuses a non-https LLM URL in production", async () => {
+    setMinimalServerEnv({ INTAKE_INPUT_PER_1M: "0.2", INTAKE_OUTPUT_PER_1M: "1" });
+    vi.resetModules();
+    const { envServer } = await import("@/lib/env.server");
+    expect(envServer.INTAKE_INPUT_PER_1M).toBe(0.2);
+    expect(envServer.INTAKE_OUTPUT_PER_1M).toBe(1);
+
+    setMinimalServerEnv({
+      NODE_ENV: "production",
+      INTAKE_BASE_URL: "http://insecure.example.test/v1",
+      UPSTASH_REDIS_REST_URL: "https://example.upstash.io",
+      UPSTASH_REDIS_REST_TOKEN: "t",
+    });
+    vi.resetModules();
+    await expect(import("@/lib/env.server")).rejects.toThrow(/INTAKE_BASE_URL/);
+  });
 });

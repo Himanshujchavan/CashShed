@@ -11,6 +11,8 @@ type FieldProps = {
   label: string;
   hint?: string;
   error?: string;
+  /** True when AI intake estimated this value and the person has not edited it. */
+  inferred?: boolean;
   children: (control: ControlProps) => ReactNode;
 };
 
@@ -21,7 +23,14 @@ export const controlClassName =
  * Label, hint and error message around one control. The control receives the
  * id and ARIA attributes so the three stay wired together.
  */
-export function Field({ id, label, hint, error, children }: FieldProps) {
+export function Field({
+  id,
+  label,
+  hint,
+  error,
+  inferred = false,
+  children,
+}: FieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
@@ -30,6 +39,11 @@ export function Field({ id, label, hint, error, children }: FieldProps) {
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-sm font-medium text-foreground">
         {label}
+        {inferred ? (
+          <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-950">
+            Inferred
+          </span>
+        ) : null}
       </label>
       {children({
         id,

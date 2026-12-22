@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { MemoryGuardStore } from "@/lib/guards/memory-store";
 import {
   MAX_REPORT_BODY_BYTES,
+  REPORT_RATE_LIMIT,
   handleReportRequest,
 } from "@/lib/report/handle-report-request";
 import { ReportResultSchema } from "@/lib/schemas/report";
@@ -76,5 +78,38 @@ describe("POST /api/report", () => {
     const response = await post("x".repeat(MAX_REPORT_BODY_BYTES + 1));
     expect(response.status).toBe(413);
     expect((await response.json()).error.code).toBe("payload_too_large");
+  });
+
+  describe("rate limiting", () => {
+    function limited(store: MemoryGuardStore, ip: string) {
+      return handleReportRequest(
+        new Request("http://localhost/api/report", {
+          method: "POST",
+          headers: { "x-forwarded-for": ip },
+          body: JSON.stringify({ lines: [validLine] }),
+        }),
+        { store },
+      );
+    }
+
+    it("returns 429 with Retry-After once an IP passes the limit", async () => {
+      const store = new MemoryGuardStore();
+      for (let i = 0; i < REPORT_RATE_LIMIT.limit; i += 1) {
+        expect((await limited(store, "198.51.100.5")).status).toBe(200);
+      }
+      const blocked = await limited(store, "198.51.100.5");
+      expect(blocked.status).toBe(429);
+      expect(blocked.headers.get("retry-after")).toBe("600");
+      expect((await blocked.json()).error.code).toBe("rate_limited");
+      expect((await limited(store, "198.51.100.6")).status).toBe(200);
+    });
+
+    it("fails open if the limiter is down, since reports cost nothing", async () => {
+      const broken = new MemoryGuardStore();
+      broken.hit = async () => {
+        throw new Error("redis down");
+      };
+      expect((await limited(broken, "198.51.100.5")).status).toBe(200);
+    });
   });
 });

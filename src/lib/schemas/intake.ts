@@ -37,6 +37,10 @@ export const IntakeDraftLineSchema = z.object({
 
 export type IntakeDraftLine = z.infer<typeof IntakeDraftLineSchema>;
 
+/**
+ * `inferred` is keyed by the index of the line in `lines` (as a string) and
+ * lists the draft field names the model estimated instead of reading.
+ */
 export const IntakeSuccessResponseSchema = z.object({
   lines: z.array(IntakeDraftLineSchema).min(1).max(MAX_WORKLOAD_LINES),
   inferred: z.record(z.string(), z.array(z.string())),
@@ -46,8 +50,24 @@ export const IntakeSuccessResponseSchema = z.object({
 
 export type IntakeSuccessResponse = z.infer<typeof IntakeSuccessResponseSchema>;
 
+export const INTAKE_ERROR_CODES = [
+  "disabled",
+  "bad_request",
+  "too_long",
+  "rate_limited",
+  "budget_exhausted",
+  "timeout",
+  "invalid_output",
+  "no_workload",
+  "upstream_error",
+] as const;
+
+export const IntakeErrorCodeSchema = z.enum(INTAKE_ERROR_CODES);
+export type IntakeErrorCode = z.infer<typeof IntakeErrorCodeSchema>;
+
 export const IntakeFallbackResponseSchema = z.object({
   fallback: z.literal("manual"),
+  code: IntakeErrorCodeSchema,
   reason: z.string(),
 });
 
