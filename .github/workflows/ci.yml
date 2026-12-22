@@ -42,7 +42,10 @@ jobs:
           DAILY_LLM_BUDGET_USD: "1.50"
           UPSTASH_REDIS_REST_URL: https://example.upstash.io
           UPSTASH_REDIS_REST_TOKEN: dummy-upstash-token
-          EMAIL_MODE: dev_noop
+          EMAIL_MODE: test
+          RESEND_API_KEY: re_ci_dummy
+          RESEND_FROM_EMAIL: TokenTrim CI <onboarding@resend.dev>
+          RESEND_TEST_RECIPIENT: ci@example.com
 
   gitleaks:
     runs-on: ubuntu-latest

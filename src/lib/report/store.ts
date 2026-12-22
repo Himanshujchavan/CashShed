@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
+import type { CreateLeadRequest } from "@/lib/schemas/lead";
 import type { ReportResult } from "@/lib/schemas/report";
 import { ReportResultSchema } from "@/lib/schemas/report";
 import type { WorkloadInput } from "@/lib/schemas/workload";
@@ -51,4 +52,22 @@ export async function getReportIdBySlug(slug: string): Promise<string | null> {
     .where(eq(schema.reports.slug, slug))
     .limit(1);
   return row?.id ?? null;
+}
+
+export async function saveLead(
+  reportId: string,
+  lead: Omit<CreateLeadRequest, "reportSlug" | "website">,
+): Promise<void> {
+  await getDb()
+    .insert(schema.leads)
+    .values({
+      reportId,
+      email: lead.email,
+      companyName: lead.companyName || null,
+      role: lead.role || null,
+      spendBand: lead.spendBand ?? null,
+      contactRequested: lead.requestCall,
+      priceAlertOptIn: lead.priceAlertOptIn,
+    })
+    .onConflictDoNothing();
 }

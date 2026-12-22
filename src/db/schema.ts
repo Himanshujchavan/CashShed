@@ -7,6 +7,7 @@ import {
   numeric,
   pgTable,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -35,6 +36,7 @@ export const leads = pgTable(
     reportId: uuid("report_id")
       .notNull()
       .references(() => reports.id, { onDelete: "cascade" }),
+    contactRequested: boolean("contact_requested").default(false).notNull(),
     priceAlertOptIn: boolean("price_alert_opt_in").default(false).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
@@ -43,6 +45,7 @@ export const leads = pgTable(
   (table) => [
     index("leads_report_id_idx").on(table.reportId),
     index("leads_email_created_at_idx").on(table.email, table.createdAt),
+    uniqueIndex("leads_report_email_unique").on(table.reportId, table.email),
   ],
 );
 

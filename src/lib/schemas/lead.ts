@@ -15,7 +15,8 @@ export const CreateLeadRequestSchema = z.object({
   companyName: z.string().trim().max(120).optional(),
   role: z.string().trim().max(80).optional(),
   spendBand: SpendBandSchema.optional(),
-  reportId: z.string().uuid("Invalid report reference"),
+  reportSlug: z.string().regex(/^[A-Za-z0-9_-]{16}$/, "Invalid report link"),
+  requestCall: z.boolean().default(false),
   priceAlertOptIn: z.boolean().default(false),
   // Honeypot field: bots filling this will be rejected cleanly.
   website: z.string().max(0).optional(),

@@ -75,6 +75,13 @@ const serverEnvSchema = z
           message: "RESEND_API_KEY is required when EMAIL_MODE is not dev_noop",
         });
       }
+      if (env.EMAIL_MODE !== "dev_noop" && !env.RESEND_FROM_EMAIL) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["RESEND_FROM_EMAIL"],
+          message: "RESEND_FROM_EMAIL is required when email delivery is enabled",
+        });
+      }
       if (env.EMAIL_MODE === "test" && !env.RESEND_TEST_RECIPIENT) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -82,11 +89,11 @@ const serverEnvSchema = z
           message: "RESEND_TEST_RECIPIENT is required when EMAIL_MODE=test",
         });
       }
-      if (env.EMAIL_MODE === "verified" && !env.RESEND_FROM_EMAIL) {
+      if (env.EMAIL_MODE === "dev_noop") {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ["RESEND_FROM_EMAIL"],
-          message: "RESEND_FROM_EMAIL is required when EMAIL_MODE=verified",
+          path: ["EMAIL_MODE"],
+          message: "Production email delivery cannot use EMAIL_MODE=dev_noop",
         });
       }
     }
