@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReportView } from "@/components/results/report-view";
 import { getPublicReport } from "@/lib/report/store";
@@ -56,9 +57,9 @@ export default function SharedReportPage({ params }: Props) {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col items-center gap-8 px-4 py-12 sm:px-6">
       <header className="w-full max-w-3xl">
-        <a href="/" className="text-sm font-semibold text-foreground">
+        <Link href="/" className="text-sm font-semibold text-foreground">
           TokenTrim by Meterline
-        </a>
+        </Link>
       </header>
       <Suspense
         fallback={

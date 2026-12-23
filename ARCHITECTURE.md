@@ -98,3 +98,21 @@ which Vercel sets itself. Behind a proxy that appends, a caller could vary it,
 so the daily cap, not the IP limit, is the real cost control. Intake is off
 until `INTAKE_INPUT_PER_1M` and `INTAKE_OUTPUT_PER_1M` are set, since the
 worst-case cost cannot be computed without them.
+
+## Stack rationale
+
+Next.js serves the UI, API routes and Open Graph images from one TypeScript codebase. The alternative, a Vite single-page app plus a separate API, would need a second deployment and extra work for per-report social previews.
+
+## Worst-case intake cost
+
+Before each model call, the app reserves `input bytes × input price + 1,200 output tokens × output price` (prices per 1M tokens). Bytes are a generous upper bound on tokens. The daily total is capped by `DAILY_LLM_BUDGET_USD` (clamped to $3.00), so a day's estimated spend stays within the cap however many requests arrive. This relies on the configured prices being correct, so also set a provider-side limit.
+
+## Plan for 10,000 reports a day (not load-tested)
+
+That averages about 0.12 reports per second; plan for peaks around 20 times higher.
+
+- **Database:** use Neon's pooled or HTTP connection, keep one insert per report, and read by the indexed slug.
+- **Redis:** count commands per request and choose an Upstash plan with headroom above the peak.
+- **OG images:** reports don't change, so cache images at the CDN by slug.
+- **Email:** queue sends and retry with backoff; check the Resend plan's daily and per-second limits.
+- **LLM spend:** bounded by the daily cap, so it does not grow with report volume. Above the cap, users get the manual form.

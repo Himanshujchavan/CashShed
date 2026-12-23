@@ -17,9 +17,9 @@ export async function POST(request: Request): Promise<Response> {
         reportUrl,
         {
           mode: envServer.EMAIL_MODE,
-          apiKey: envServer.RESEND_API_KEY,
-          fromEmail: envServer.RESEND_FROM_EMAIL,
-          testRecipient: envServer.RESEND_TEST_RECIPIENT,
+          apiKey: envServer.RESEND_API_KEY ?? "",
+          fromEmail: envServer.RESEND_FROM_EMAIL ?? "",
+          testRecipient: envServer.RESEND_TEST_RECIPIENT ?? "",
         },
       ),
   });

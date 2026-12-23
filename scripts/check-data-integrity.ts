@@ -1,5 +1,10 @@
-import { MODEL_CATALOG, getProductionModels } from "../src/data/models";
+import {
+  MODEL_CATALOG,
+  MODEL_CATALOG_GAPS,
+  getProductionModels,
+} from "../src/data/models";
 import { MODEL_TIER_PLACEMENTS } from "../src/data/model-tiers";
+import { findCoverageErrors } from "../src/lib/data/coverage";
 import { TASK_TYPES } from "../src/lib/schemas/workload";
 
 const releaseCheck = process.env.RELEASE_CHECK === "1";
@@ -10,6 +15,15 @@ if (productionModels.length === 0) {
   errors.push(
     "no verified production models are available; source-backed catalog data is required",
   );
+}
+
+errors.push(...findCoverageErrors(productionModels, MODEL_CATALOG_GAPS));
+
+const provisionalCount = MODEL_TIER_PLACEMENTS.filter((placement) =>
+  placement.rationale.includes("Provisional"),
+).length;
+if (provisionalCount > 0) {
+  errors.push(`${provisionalCount} tier placements are still provisional`);
 }
 
 for (const model of MODEL_CATALOG) {

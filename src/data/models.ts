@@ -40,13 +40,6 @@ export const MODEL_CATALOG_GAPS = [
       "The official API pricing page lists only DeepSeek V4 Pro and V4.1 Flash model families.",
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/",
   },
-  {
-    provider: "Groq",
-    sizeTier: "mid",
-    reason:
-      "The current official supported-model list exposes Llama 3.3 70B and Llama 3.1 8B, but no third Llama size with public token pricing.",
-    sourceUrl: "https://console.groq.com/docs/models",
-  },
 ] as const;
 
 const checkedDate = "2026-12-19";
@@ -60,6 +53,7 @@ const claudeCaching =
 const mistralPricing = "https://docs.mistral.ai/inference/pricing";
 const deepSeekPricing = "https://api-docs.deepseek.com/quick_start/pricing/";
 const groqModels = "https://console.groq.com/docs/models";
+const togetherModels = "https://docs.together.ai/docs/serverless/models";
 
 export const MODEL_CATALOG: readonly Model[] = [
   {
@@ -132,9 +126,9 @@ export const MODEL_CATALOG: readonly Model[] = [
     verification: "verified",
   },
   {
-    id: "claude-opus-5-5",
+    id: "claude-opus-5-6",
     provider: "Anthropic",
-    displayName: "Claude Opus 5.5",
+    displayName: "Claude Opus 5.6",
     sizeTier: "flagship",
     inputPer1M: 4,
     outputPer1M: 20,
@@ -146,14 +140,14 @@ export const MODEL_CATALOG: readonly Model[] = [
     batchStacksWithCache: true,
     isReasoningModel: true,
     sourceUrl: claudePricing,
-    checkedDate,
+    checkedDate: "2026-12-23",
     verification: "verified",
     pricingNotes: `Cache pricing and TTL: ${claudeCaching}`,
   },
   {
-    id: "claude-sonnet-5-5",
+    id: "claude-sonnet-5-6",
     provider: "Anthropic",
-    displayName: "Claude Sonnet 5.5",
+    displayName: "Claude Sonnet 5.6",
     sizeTier: "mid",
     inputPer1M: 2,
     outputPer1M: 10,
@@ -165,7 +159,7 @@ export const MODEL_CATALOG: readonly Model[] = [
     batchStacksWithCache: true,
     isReasoningModel: true,
     sourceUrl: claudePricing,
-    checkedDate,
+    checkedDate: "2026-12-23",
     verification: "verified",
     pricingNotes: `Cache pricing and TTL: ${claudeCaching}`,
   },
@@ -184,7 +178,7 @@ export const MODEL_CATALOG: readonly Model[] = [
     batchStacksWithCache: true,
     isReasoningModel: true,
     sourceUrl: "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
-    checkedDate,
+    checkedDate: "2026-12-23",
     verification: "verified",
     pricingNotes:
       "Rates are for prompts up to 100,000 tokens. Above that threshold, input is $0.50 and output is $2.50 per million tokens.",
@@ -395,6 +389,66 @@ export const MODEL_CATALOG: readonly Model[] = [
     checkedDate,
     verification: "todo",
     pricingNotes: "Groq's current model listing says Contact Sales for token rates.",
+  },
+  {
+    id: "moonshotai/Kimi-K3.1-Pro",
+    provider: "Together AI",
+    displayName: "Kimi K3.1 Pro",
+    sizeTier: "flagship",
+    inputPer1M: 2,
+    outputPer1M: 10,
+    cacheWritePer1M: null,
+    cacheReadPer1M: 0.2,
+    cacheTtlMinutes: null,
+    minCacheablePrefixTokens: null,
+    batchDiscountPct: null,
+    batchStacksWithCache: null,
+    isReasoningModel: true,
+    sourceUrl: togetherModels,
+    checkedDate: "2026-12-23",
+    verification: "verified",
+    pricingNotes:
+      "Open weights under the Kimi K3.1 Pro License. Flagship is a judgment call: Kimi K3 costs more ($3/$15), but K3.1 Pro is the newer release. Serverless caching is automatic and best-effort with no stated write price, lifetime or minimum prefix, so no caching credit is applied. Not listed as batch-discounted.",
+  },
+  {
+    id: "zai-org/GLM-5.3",
+    provider: "Together AI",
+    displayName: "GLM-5.3",
+    sizeTier: "mid",
+    inputPer1M: 1.26,
+    outputPer1M: 3.96,
+    cacheWritePer1M: null,
+    cacheReadPer1M: 0.234,
+    cacheTtlMinutes: null,
+    minCacheablePrefixTokens: null,
+    batchDiscountPct: null,
+    batchStacksWithCache: null,
+    isReasoningModel: true,
+    sourceUrl: togetherModels,
+    checkedDate: "2026-12-23",
+    verification: "verified",
+    pricingNotes:
+      "Open weights under the custom GLM-5.3 License. Mid is a judgment call based on price and size. Serverless caching is automatic and best-effort with no stated write price, lifetime or minimum prefix, so no caching credit is applied. Not listed as batch-discounted.",
+  },
+  {
+    id: "zai-org/GLM-5.3-Flash",
+    provider: "Together AI",
+    displayName: "GLM-5.3 Flash",
+    sizeTier: "small",
+    inputPer1M: 0.15,
+    outputPer1M: 0.5,
+    cacheWritePer1M: null,
+    cacheReadPer1M: 0.03,
+    cacheTtlMinutes: null,
+    minCacheablePrefixTokens: null,
+    batchDiscountPct: null,
+    batchStacksWithCache: null,
+    isReasoningModel: true,
+    sourceUrl: togetherModels,
+    checkedDate: "2026-12-23",
+    verification: "verified",
+    pricingNotes:
+      "Open weights under the MIT License. Small is a judgment call: chosen over MiniMax M3.1 Flash for its lower output price. Serverless caching is automatic and best-effort with no stated write price, lifetime or minimum prefix, so no caching credit is applied. Not listed as batch-discounted.",
   },
 ];
 

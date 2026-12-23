@@ -41,7 +41,7 @@ describe("model price book and tiers", () => {
         );
         expect(placements).toHaveLength(1);
         expect(URL.canParse(placements[0]?.evidenceUrl ?? "")).toBe(true);
-        expect(placements[0]?.isJudgmentCall).toBe(true);
+        expect(placements[0]?.rationale).not.toContain("Provisional");
       }
     }
   });
@@ -49,7 +49,6 @@ describe("model price book and tiers", () => {
   it("records the unresolved provider lineup gaps instead of inventing models", () => {
     expect(MODEL_CATALOG_GAPS.map((gap) => gap.provider)).toEqual([
       "DeepSeek",
-      "Groq",
     ]);
   });
 });

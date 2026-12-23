@@ -58,9 +58,9 @@
       "expect": {
         "lineCount": 3,
         "lines": [
-          { "taskType": "chat", "modelId": "claude-sonnet-5-5", "requestsPerMonth": [55000, 65000] },
+          { "taskType": "chat", "modelId": "claude-sonnet-5-6", "requestsPerMonth": [55000, 65000] },
           { "taskType": "summarization", "modelId": "gemini-3.1-pro-preview", "requestsPerMonth": [4000, 6000] },
-          { "modelId": "claude-opus-5-5", "requestsPerMonth": [7500, 9500] }
+          { "modelId": "claude-opus-5-6", "requestsPerMonth": [7500, 9500] }
         ]
       }
     },
@@ -79,7 +79,7 @@
       "description": "Legal clause extraction on Claude Opus. Accuracy is critical, 15k contracts a month.",
       "expect": {
         "lineCount": 1,
-        "lines": [{ "taskType": "extraction", "modelId": "claude-opus-5-5", "qualityRequirement": "must_stay_frontier" }]
+        "lines": [{ "taskType": "extraction", "modelId": "claude-opus-5-6", "qualityRequirement": "must_stay_frontier" }]
       }
     },
     {

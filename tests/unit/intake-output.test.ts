@@ -168,12 +168,12 @@ describe("converting LLM output to draft lines", () => {
 
 describe("model name resolution", () => {
   it("matches catalog ids and display names exactly", () => {
-    expect(resolveModel("claude-opus-5-5", catalog)).toEqual({ kind: "exact", modelId: "claude-opus-5-5" });
+    expect(resolveModel("claude-opus-5-6", catalog)).toEqual({ kind: "exact", modelId: "claude-opus-5-6" });
     expect(resolveModel("Gemini 3.8 Flash", catalog)).toEqual({ kind: "exact", modelId: "gemini-3.8-flash" });
   });
 
   it("maps common looser names as aliases", () => {
-    expect(resolveModel("Claude 3 Opus", catalog).modelId).toBe("claude-opus-5-5");
+    expect(resolveModel("Claude 3 Opus", catalog).modelId).toBe("claude-opus-5-6");
     expect(resolveModel("gpt-4o-mini", catalog).modelId).toBe("gpt-6-luna");
     expect(resolveModel("Gemini 2.5 Flash-Lite", catalog).modelId).toBe("gemini-3.1-flash-lite");
     expect(resolveModel("mistral large", catalog).kind).toBe("alias");
@@ -191,7 +191,7 @@ describe("model name resolution", () => {
   });
 
   it("only returns models that exist in the priced catalog", () => {
-    const withoutOpus = catalog.filter((model) => model.id !== "claude-opus-5-5");
+    const withoutOpus = catalog.filter((model) => model.id !== "claude-opus-5-6");
     expect(resolveModel("Claude Opus", withoutOpus).modelId).toBeNull();
   });
 });
