@@ -34,11 +34,11 @@ export function NextStep({ report }: { report: ReportResult }) {
           Capture the rest with Meterline
         </h3>
         <p className="mt-2 text-sm leading-6 text-accent-foreground">
-          Committed-use capacity from Meterline takes a further 20% off list
-          price, worth {formatUsd(report.meterlineSavingsUsd)} a month on top of
-          the {formatUsd(report.selfServeSavingsUsd)} you can save yourself.
-          Savings at this size usually justify a short conversation about
-          routing and capacity.
+          The totals above include a flat 20% committed-use discount from
+          Meterline, worth {formatUsd(report.meterlineSavingsUsd)} a month.
+          Changes you can make yourself save{" "}
+          {formatUsd(report.selfServeSavingsUsd)} a month. Savings at this size
+          usually justify a short conversation about routing and capacity.
         </p>
       </section>
     );
@@ -50,12 +50,12 @@ export function NextStep({ report }: { report: ReportResult }) {
       className="rounded-xl border border-border bg-card p-5"
     >
       <h3 id="next-step-title" className="text-base font-semibold text-foreground">
-        Add Meterline capacity on top
+        Includes Meterline capacity
       </h3>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">
-        A flat 20% committed-use discount would save another{" "}
-        {formatUsd(report.meterlineSavingsUsd)} a month after the self-serve
-        changes above.
+        The totals above include a flat 20% committed-use discount from
+        Meterline, worth {formatUsd(report.meterlineSavingsUsd)} a month after
+        the self-serve changes.
       </p>
     </section>
   );
