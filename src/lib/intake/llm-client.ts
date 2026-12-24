@@ -67,6 +67,10 @@ export async function callIntakeModel(
           model: config.model,
           messages,
           temperature: 0,
+          // GPT-6 Luna accepts temperature only with reasoning switched off.
+          ...(config.model.startsWith("gpt-6-luna") && {
+            reasoning_effort: "none",
+          }),
           max_completion_tokens: INTAKE_MAX_OUTPUT_TOKENS,
           response_format: responseFormat(config),
         }),

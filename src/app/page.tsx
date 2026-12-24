@@ -15,7 +15,7 @@ export default function HomePage() {
             </span>
             <div>
               <span className="text-base font-semibold tracking-tight text-foreground">
-                TokenTrim
+                CashShed
               </span>
               <span className="ml-2 text-xs font-medium text-muted-foreground">
                 by Meterline
@@ -39,7 +39,7 @@ export default function HomePage() {
           </h1>
           <p className="text-base leading-7 text-muted-foreground sm:text-lg">
             Describe your workloads in plain English or enter token volumes
-            directly. TokenTrim runs transparent, deterministic cost math across
+            directly. CashShed runs transparent, deterministic cost math across
             model right-sizing, prompt caching, batch deferral, and Meterline
             committed-use pricing.
           </p>
@@ -96,7 +96,7 @@ export default function HomePage() {
 
       <footer className="border-t border-border py-6">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 text-xs text-muted-foreground sm:px-6">
-          <span>TokenTrim by Meterline</span>
+          <span>CashShed by Meterline</span>
           <span>Prices checked 2026-12-19</span>
         </div>
       </footer>

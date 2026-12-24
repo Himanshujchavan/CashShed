@@ -40,7 +40,7 @@ export default async function OpenGraphImage({ params }: Props) {
         }}
       >
         <div style={{ fontSize: 28, color: "#a7f3d0" }}>
-          TOKENTRIM · LLM COST REPORT
+          CashShed · LLM COST REPORT
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ fontSize: 34, color: "#d1d5db" }}>

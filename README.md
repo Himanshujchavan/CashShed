@@ -29,7 +29,7 @@ CashShed is a free, no-login web app that shows engineers and founders what thei
 ### Install and run locally
 
 ```bash
-git clone <your-repo-url> && cd CashShed
+git clone https://github.com/Himanshujchavan/CashShed.git && cd CashShed
 npm ci
 cp .env.example .env.local        # then edit it, see Environment variables
 DATABASE_URL="<your postgres url>" npm run db:migrate
@@ -205,15 +205,6 @@ Be aware of these before relying on the numbers or submitting:
 - **Bonus features are not built:** the live spot-check, usage CSV import, price-change alerts (the opt-in is stored, but nothing sends alerts), the embeddable widget and the launch post.
 - **Load behaviour is untested.** The 10,000 reports a day plan in `ARCHITECTURE.md` is a design, not a measurement.
 
-## Before launch
-
-- [ ] Apply migrations to the production database
-- [ ] Confirm a report saves and its public link opens in a private window
-- [ ] Confirm the public page and the share-card URL contain no email, company or role
-- [ ] Run Lighthouse on mobile for `/` and a report page (targets: Performance 85, Accessibility 90, Best Practices 90)
-- [ ] Set `DAILY_LLM_BUDGET_USD=0.01` in a preview and confirm the manual-form fallback appears
-- [ ] Confirm email in `test` or `verified` mode, and check spam folders
-- [ ] Add the live URL, screenshots and demo video at the top of this file
 
 ## Documentation
 

@@ -13,7 +13,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(envClient.NEXT_PUBLIC_SITE_URL),
   title: {
-    default: "TokenTrim by Meterline — Free LLM Cost Optimizer",
+    default: "CashShed by Meterline — Free LLM Cost Optimizer",
     template: "%s | TokenTrim by Meterline",
   },
   description:

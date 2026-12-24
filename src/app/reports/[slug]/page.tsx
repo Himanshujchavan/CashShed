@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     maximumFractionDigits: 0,
   }).format(report.result.annualSavingsUsd)} a year on LLM spend`;
   const description =
-    "A shareable TokenTrim report with model options and transparent LLM cost savings.";
+    "A shareable CashShed report with model options and transparent LLM cost savings.";
   const image = `/reports/${report.slug}/opengraph-image`;
 
   return {
@@ -58,7 +58,7 @@ export default function SharedReportPage({ params }: Props) {
     <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col items-center gap-8 px-4 py-12 sm:px-6">
       <header className="w-full max-w-3xl">
         <Link href="/" className="text-sm font-semibold text-foreground">
-          TokenTrim by Meterline
+          CashShed by Meterline
         </Link>
       </header>
       <Suspense
